@@ -45843,7 +45843,7 @@ function v129ApplyBackViewLayout(geo, built, W, H, cy, rowGap, Aall, Eall) {
       let _hs150 = 1;
       try { const _st150 = document.getElementById('stage'); const _cs150 = _st150 ? getComputedStyle(_st150) : null; _hs150 = parseFloat((_cs150 && _cs150.getPropertyValue('--v146-hs')) || '') || 1; } catch (eHs150) {}
       const _narrow150 = (typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 460);
-      const _pad150 = _narrow150 ? 8 : 3;
+      const _pad150 = _narrow150 ? 8 : 23;
       const _needMargin150 = Math.min(0.22, (halfS * _hs150 + _pad150) / W);
       const _marginEff150 = Math.max(margin, _needMargin150);
       const xs = v129BvRowXs(n, W, _marginEff150, cap);
