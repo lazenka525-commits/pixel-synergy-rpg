@@ -25841,6 +25841,12 @@ function showCallout(text, color = 'var(--gold)') {
       chargeA: [150, 242, 255], chargeB: [235, 252, 255], flashA: [240, 253, 255], flashB: [90, 225, 255],
       emitCharge: 0.018, emitTravel: 0.015, emitBody: 0.032
     },
+    water: {
+      family: 'water', flash: 'ice', charge: 0.20, travel: 0.14, flashDur: 0.042, body: 0.52,
+      pal: [[236, 253, 255], [150, 232, 255], [74, 196, 246], [38, 130, 214], [20, 74, 140]],
+      chargeA: [120, 220, 255], chargeB: [220, 250, 255], flashA: [230, 250, 255], flashB: [90, 210, 255],
+      emitCharge: 0.018, emitTravel: 0.012, emitBody: 0.030
+    },
     heal: {
       family: 'heal', flash: 'heal', charge: 0.20, travel: 0.10, flashDur: 0.040, body: 0.62,
       pal: [[238, 255, 242], [154, 255, 184], [82, 232, 132], [42, 172, 102], [24, 110, 66]],
@@ -25870,10 +25876,11 @@ function showCallout(text, color = 'var(--gold)') {
     slash: 'slash', cut: 'slash', blade: 'slash',
     strike: 'strike', blunt: 'strike', smash: 'strike', impact: 'strike',
     pierce: 'pierce', spear: 'pierce', thrust: 'pierce', needle: 'pierce',
+    water: 'water', aqua: 'water', stream: 'water', jet: 'water',
     heal: 'heal', restore: 'heal', recovery: 'heal', buff: 'buff', bless: 'buff'
   };
 
-  var PUBLIC_TYPES = ['fire', 'ice', 'bolt', 'holy', 'poison', 'dark', 'slash', 'strike', 'pierce', 'heal'];
+  var PUBLIC_TYPES = ['fire', 'ice', 'bolt', 'holy', 'poison', 'dark', 'slash', 'strike', 'pierce', 'water', 'heal'];
   var CALLBACK_NAMES = ['onCharge', 'onHitstop', 'onCameraPunch', 'onShake', 'onFlash', 'onImpact', 'onComplete'];
 
   function normalizeType(t) {
@@ -26398,6 +26405,12 @@ function showCallout(text, color = 'var(--gold)') {
         c.speedLines = [];
         for (i = 0; i < 4; i++) c.speedLines.push({ off: (i % 2 === 0 ? 1 : -1) * (2 + r() * 5) * s, lenK: 0.6 + r() * 0.5, delay: r() * 0.03 });
         break;
+      case 'water':
+        c.stream = [];
+        for (i = 0; i < 5; i++) c.stream.push({ off: (r() - 0.5) * 3.2, delay: r() * 0.05, lenK: 0.7 + r() * 0.5 });
+        c.drops = [];
+        for (i = 0; i < 8; i++) c.drops.push({ ang: (r() - 0.5) * 1.9, spd: 26 + r() * 48, size: r() < 0.4 ? 2 : 1 });
+        break;
       case 'heal':
       case 'buff':
         c.phase = r() * 6.28;
@@ -26477,6 +26490,10 @@ function showCallout(text, color = 'var(--gold)') {
         var ps = r() < 0.5 ? 1 : -1;
         spawnOn(eng, eff, { x: pos.x + ps * (16 + r() * 10) * s, y: pos.y + (r() - 0.5) * 4, vx: -ps * (150 + r() * 80), vy: 0, drag: 1.5, life: 0.1, size: sp, c0: pal[1], c1: pal[0], alpha: 0.95, add: true, fade: 3 });
         break;
+      case 'water':
+        var wa = r() * TWO_PI, wr = (6 + r() * 10) * s;
+        spawnOn(eng, eff, { x: pos.x + Math.cos(wa) * wr, y: pos.y + Math.sin(wa) * wr * 0.7, vx: -Math.cos(wa) * 26, vy: -Math.sin(wa) * 26 - 12, drag: 1.2, life: 0.2 + r() * 0.12, size: sp, c0: pal[1], c1: pal[3], add: true, alpha: 0.9, fade: 0 });
+        break;
       case 'heal':
         var gold = eff.variant === 'buff';
         spawnOn(eng, eff, {
@@ -26535,6 +26552,12 @@ function showCallout(text, color = 'var(--gold)') {
       case 'pierce':
         pos = travelPos(eff, tt, 0);
         spawnOn(eng, eff, { x: pos.x, y: pos.y + (r() - 0.5) * 6, vx: eff.ux * 230 + (r() - 0.5) * 30, vy: eff.uy * 230 + (r() - 0.5) * 30, drag: 1.4, life: 0.09 + r() * 0.05, size: sp, c0: pal[1], c1: pal[0], add: true, alpha: 1, fade: 3 });
+        break;
+      case 'water':
+        pos = travelPos(eff, tt, Math.sin(tt * Math.PI) * 4 * s);
+        var wj = r() - 0.5;
+        spawnOn(eng, eff, { x: pos.x + eff.px * wj * 10 * s, y: pos.y + eff.py * wj * 10 * s, vx: -eff.ux * 60 + (r() - 0.5) * 34, vy: -eff.uy * 60 + (r() - 0.5) * 34 - 8, g: 60, drag: 1.4, life: 0.16 + r() * 0.14, size: sp, c0: pal[1], c1: pal[3], add: true, alpha: 0.95, fade: 0 });
+        if (r() < 0.5) spawnOn(eng, eff, { x: pos.x, y: pos.y, vx: (r() - 0.5) * 14, vy: -12 - r() * 16, drag: 1.1, life: 0.22 + r() * 0.12, size: sp, c0: pal[0], c1: pal[2], alpha: 0.85, fade: 0 });
         break;
       case 'heal':
         var gold = eff.variant === 'buff';
@@ -26636,6 +26659,15 @@ function showCallout(text, color = 'var(--gold)') {
           spawnOn(eng, eff, { x: tx, y: ty, vx: Math.cos(fwd) * spd, vy: Math.sin(fwd) * spd, drag: 2.2, life: 0.16 + r() * 0.1, size: sp, c0: pal[0], c1: pal[2], add: true, alpha: 1, fade: 3 });
         }
         break;
+      case 'water':
+        for (i = 0; i < 16; i++) {
+          var wb = -Math.PI / 2 + (r() - 0.5) * 2.8; spd = 55 + r() * 115;
+          spawnOn(eng, eff, { x: tx + (r() - 0.5) * 10, y: ty + 4 * s, vx: Math.cos(wb) * spd, vy: Math.sin(wb) * spd - 24, g: 260, drag: 0.8, life: 0.32 + r() * 0.26, size: (r() < 0.3 ? sp * 2 : sp), c0: pal[1], c1: pal[3], add: true, alpha: 0.95, fade: (i % 3 === 0) ? 3 : 0, floor: ty + 14 * s });
+        }
+        for (i = 0; i < 5; i++) {
+          spawnOn(eng, eff, { x: tx + (r() - 0.5) * 26 * s, y: ty + 6 * s, vx: (r() - 0.5) * 30, vy: -10 - r() * 18, drag: 1.2, life: 0.4 + r() * 0.22, size: sp, c0: [150, 225, 250], c1: [70, 140, 210], fade: 1, grow: 1.6, alpha: 0.45 });
+        }
+        break;
       case 'heal':
         for (i = 0; i < 10; i++) {
           spawnOn(eng, eff, {
@@ -26705,6 +26737,11 @@ function showCallout(text, color = 'var(--gold)') {
       case 'pierce':
         if (tb < 0.24) {
           spawnOn(eng, eff, { x: tx + eff.ux * (10 + r() * 18) * s + eff.px * (r() - 0.5) * 8, y: ty + eff.uy * (10 + r() * 18) * s + eff.py * (r() - 0.5) * 8, vx: -eff.ux * 140 * (0.4 + r()) + (r() - 0.5) * 50, vy: -eff.uy * 140 * (0.4 + r()) + (r() - 0.5) * 50, g: 50, drag: 2.0, life: 0.14 + r() * 0.16, size: sp, c0: pal[1], c1: pal[2], add: true, alpha: 1, fade: 3 });
+        }
+        break;
+      case 'water':
+        if (tb < 0.36) {
+          spawnOn(eng, eff, { x: tx + (r() - 0.5) * 38 * s, y: ty + (10 - r() * 8) * s, vx: (r() - 0.5) * 18, vy: -22 - r() * 30, drag: 1.0, life: 0.3 + r() * 0.2, size: sp, c0: pal[1], c1: pal[2], alpha: 0.85, fade: 0, wobble: 6, wobbleW: 4, phase: r() * 6 });
         }
         break;
       case 'heal':
@@ -26859,6 +26896,14 @@ function showCallout(text, color = 'var(--gold)') {
         r.ellipseRing(pos.x, pos.y + 12 * s, lerp(24 * s, 10 * s, p), sp * 1.5, 0.42, aCol, 0.6 + 0.3 * p);
         break;
       }
+      case 'water': {
+        for (var wc = 0; wc < 3; wc++) {
+          var wca = wc * TWO_PI / 3 + p * 3.2;
+          var wcr = lerp(24 * s, 7 * s, p);
+          r.rect(pos.x + Math.cos(wca) * wcr - sp / 2, pos.y + Math.sin(wca) * wcr * 0.8 - sp / 2, sp, sp);
+        }
+        break;
+      }
       case 'dark': {
         // 소용돌이 파편 3개가 안으로
         for (var d = 0; d < 3; d++) {
@@ -27002,6 +27047,23 @@ function showCallout(text, color = 'var(--gold)') {
         r.line(eff.from.x, eff.from.y, pos.x, pos.y, 2, pal[2], 0.5);
         r.line(eff.from.x, eff.from.y, pos.x, pos.y, 1, pal[0], 0.95);
         r.diamond(pos.x, pos.y, 1, pal[0], 1);
+        r.gco('source-over');
+        break;
+      }
+      case 'water': {
+        pos = travelPos(eff, tt, Math.sin(tt * Math.PI) * 4 * s);
+        r.gco('lighter');
+        var wv = eff.custom && eff.custom.stream ? eff.custom.stream : null;
+        var wlen = Math.max(10, eff.len * 0.32) * tt;
+        for (var wi = 0; wi < (wv ? wv.length : 4); wi++) {
+          var wob = wv ? wv[wi] : { off: wi - 1.5 };
+          var oy = wob.off * 2.2 * s;
+          r.line(pos.x - eff.ux * (wlen + 12 * s) + eff.px * oy, pos.y - eff.uy * (wlen + 12 * s) + eff.py * oy,
+                 pos.x + eff.px * oy * 0.5, pos.y + eff.py * oy * 0.5, 1, (wi & 1) ? pal[1] : pal[2], 0.55 + (wi === 0 ? 0.25 : 0));
+        }
+        r.line(pos.x - eff.ux * (wlen + 18 * s), pos.y - eff.uy * (wlen + 18 * s), pos.x, pos.y, 1, pal[0], 0.95);
+        r.diamond(pos.x, pos.y, 1, pal[0], 1);
+        r.diamond(pos.x + eff.ux * 4 * s, pos.y + eff.uy * 4 * s, 2, pal[1], 0.75);
         r.gco('source-over');
         break;
       }
@@ -27379,14 +27441,14 @@ function showCallout(text, color = 'var(--gold)') {
       // 독 웅덩이 + 라임 거품 표면
       r.ellipse(tx, fY, 28 * s * patchGrow, 11 * s * patchGrow, pal[2], 0.52 * fade);
       r.ellipse(tx, fY, 23 * s * patchGrow, 8.8 * s * patchGrow, pal[3], 0.6 * fade);
-      r.ellipse(tx, fY, 17 * s * patchGrow, 6.2 * s * patchGrow, pal[1], 0.42 * fade, { dither: 1 });
+      r.ellipse(tx, fY, 17 * s * patchGrow, 6.2 * s * patchGrow, pal[1], 0.30 * fade);
       r.fill(pal[1], 0.85 * fade);
       for (var i = 0; i < 8; i++) {
         var bx = tx + Math.round((hash1(i * 3.3 + 1.7) - 0.5) * 44 * s / sp) * sp;
         var by = fY + Math.round((hash1(i * 7.7 + 2.1) - 0.5) * 14 * s / sp) * sp;
         if (Math.sin(tb * 9 + i * 1.9) > -0.2) r.rect(bx, by, sp, sp);
       }
-      r.ellipseRing(tx, fY, 29 * s * patchGrow, sp, 0.4, pal[2], 0.55 * fade, { duty: 0.7, phase: tb * 0.6 });
+      r.ellipseRing(tx, fY, 29 * s * patchGrow, sp, 0.4, pal[2], 0.55 * fade, { duty: 1 });
     }
     // 끓어오르는 독기 방울 (보라/연두 교차, 터지면 updateCustom 이 스플래시 방출)
     var bubbles = eff.custom.bubbles;
@@ -27400,31 +27462,29 @@ function showCallout(text, color = 'var(--gold)') {
       var by2 = fY - rise;
       var rr = bb.r * grow * (0.75 + 0.25 * Math.sin(Math.min(1, a / bb.life) * Math.PI));
       if (rr < sp) continue;
-      r.ring(bx2, by2, rr, sp, 1, bb.hue ? pal[2] : pal[1], 0.95, { duty: 0.86, phase: a * 1.2 });
+      r.ring(bx2, by2, rr, sp, 1, bb.hue ? pal[2] : pal[1], 0.92);
       r.fill(bb.hue ? pal[3] : pal[1], 0.75);
       r.rect(bx2 - sp, by2 - sp, sp * 2, sp * 2);
       r.fill(pal[0], 0.9);
       r.rect(bx2 - Math.round(rr * 0.45), by2 - Math.round(rr * 0.45), sp, sp);
     }
     // 임팩트 스플래시 링
-    if (tb < 0.2) r.ring(tx, ty, (8 + 22 * easeOutCubic(tb / 0.2)) * s, sp, 1, pal[1], 0.75 * (1 - tb / 0.2), { duty: 0.5, phase: tb * 2.5 });
-    // 하강 안개 (절차적 체커 레이어 3줄)
+    if (tb < 0.2) r.ring(tx, ty, (8 + 22 * easeOutCubic(tb / 0.2)) * s, sp, 1, pal[1], 0.75 * (1 - tb / 0.2));
+    // 하강 안개 — 체커 모자이크 대신 부드러운 독기 포자 안개 (도트 블록 1색 레이어)
     var fogA = clamp01(tb / 0.08) * (1 - smoothStep((tb - 0.25) / 0.32));
     if (fogA > 0.03) {
       for (var layer = 0; layer < 3; layer++) {
-        var fy = ty - 16 * s + layer * 12 * s + frac(tb * 0.9 + layer * 0.37) * 10 * sp;
-        var drift = Math.sin(tb * 2.2 + layer * 1.7) * 6 * s + (tb * 30) % 16 - 8;
-        var wBlocks = 14 + layer * 3;
-        r.fill(pal[3], 0.3 * fogA);
-        for (var k = 0; k < wBlocks; k++) {
-          if ((k + layer + Math.floor(tb * 14)) & 1) continue;
-          r.rect(tx - wBlocks * sp / 2 + k * sp + drift, fy, sp, sp);
-        }
-        r.fill(pal[2], 0.22 * fogA);
-        for (var k2 = 0; k2 < wBlocks; k2 += 2) {
-          if ((k2 / 2 + layer + Math.floor(tb * 14)) & 1) continue;
-          r.rect(tx - wBlocks * sp / 2 + k2 * sp + drift, fy + sp, sp, sp);
-        }
+        var fy = ty - 18 * s + layer * 13 * s + frac(tb * 0.9 + layer * 0.37) * 7 * sp;
+        var drift = Math.sin(tb * 2.2 + layer * 1.7) * 6 * s;
+        var bw2 = (11 + layer * 2) * s;
+        r.ellipse(tx + drift, fy, bw2, 7 * s, pal[3], 0.20 * fogA);
+        r.ellipse(tx + drift * 0.6, fy - 2 * sp, bw2 * 0.62, 4.5 * s, pal[2], 0.16 * fogA);
+      }
+      for (var fk = 0; fk < 6; fk++) {
+        var fxp = tx + Math.sin(tb * 3.1 + fk * 2.1) * 18 * s;
+        var fyp = ty - 6 * s - frac(tb * 0.8 + fk * 0.27) * 26 * sp;
+        r.fill(fk & 1 ? pal[2] : pal[1], 0.35 * fogA);
+        r.rect(fxp, fyp, sp, sp);
       }
     }
   };
@@ -27645,6 +27705,49 @@ function showCallout(text, color = 'var(--gold)') {
                ox + Math.cos(ang) * len, oy + Math.sin(ang) * len, 1,
                (k & 1) ? pal[1] : pal[2], 0.85 * cf * (((frame + k) & 1) ? 1 : 0.55));
       }
+      r.gco('source-over');
+    }
+  };
+
+  // --- water: 아쿠아 물줄기 착탄 — 퍼지는 물결 링 + 솟구치는 물기둥 + 둥근 물방울 ---
+  Engine.prototype._drawSig_water = function (r, eff, tb) {
+    var s = eff.sizeScale, pal = eff.meta.pal, sp = r.p;
+    var tx = eff.to.x, ty = eff.to.y, fY = ty + 10 * s;
+    var fade = 1 - smoothStep((tb - 0.3) / 0.26);
+    var grow = easeOutCubic(Math.min(1, tb / 0.12));
+    if (fade > 0.03) {
+      r.ellipse(tx, fY, 22 * s * grow, 8 * s * grow, pal[3], 0.45 * fade);
+      r.ellipse(tx, fY, 15 * s * grow, 5.4 * s * grow, pal[2], 0.5 * fade);
+      r.ellipse(tx, fY, 8 * s * grow, 2.8 * s * grow, pal[0], 0.45 * fade);
+      r.ellipseRing(tx, fY, (12 + 26 * grow) * s, sp * 1.5, 0.42, pal[2], 0.75 * fade, { duty: 1 });
+      r.ellipseRing(tx, fY, (6 + 15 * grow) * s, sp, 0.42, pal[1], 0.85 * fade, { duty: 1 });
+    }
+    if (tb < 0.22) {
+      var hp = 1 - tb / 0.22;
+      var hh = (34 + 16 * Math.sin(Math.min(1, tb / 0.06) * Math.PI * 0.5)) * s;
+      for (var c = 0; c < 3; c++) {
+        var cx = tx + (c - 1) * 7 * s;
+        var ch = hh * (c === 1 ? 1 : 0.68) * (0.55 + 0.45 * (1 - easeInQuad(Math.min(1, tb / 0.1))));
+        r.line(cx, fY, cx + Math.sin(tb * 30 + c) * 2 * s, fY - ch, c === 1 ? 2 : 1, c === 1 ? pal[0] : pal[1], 0.85 * hp);
+      }
+    }
+    var drops = eff.custom && eff.custom.drops ? eff.custom.drops : [];
+    for (var i = 0; i < drops.length; i++) {
+      var d = drops[i];
+      var a = tb - 0.02;
+      if (a < 0 || a > 0.42) continue;
+      var k = a / 0.42;
+      var ang = -Math.PI / 2 + d.ang;
+      var vx = Math.cos(ang) * d.spd * s, vy = Math.sin(ang) * d.spd * s;
+      var px = tx + vx * a * 2.4, py = fY + vy * a * 2.4 + 150 * a * a * s;
+      var da = (1 - k) * 0.95;
+      var rr = (d.size === 2 ? 5 : 3.5) * s;
+      r.ring(px, py, rr, sp, 1, pal[1], da, { duty: 1 });
+      r.fill(pal[0], da * 0.9); r.rect(px - sp / 2, py - sp / 2, sp, sp);
+    }
+    if (tb < 0.16) {
+      r.gco('lighter');
+      r.disc(tx, ty, (10 + 18 * easeOutCubic(tb / 0.16)) * s, 1, pal[1], 0.45 * (1 - tb / 0.16));
       r.gco('source-over');
     }
   };
@@ -27926,7 +28029,7 @@ function showCallout(text, color = 'var(--gold)') {
 let V130_VFX_ENABLED = true;
 let V130_BOSS_AURA_ENABLED = true;
 const V130_BOSS_AURA_SELECTOR = '#enemy-row .unit.enemy.boss-ep:not(.dead)';
-const V130_FLASH_KIND = { fire: 'fire', ice: 'ice', bolt: 'bolt', holy: 'holy', poison: 'poison', slash: 'slash', heal: 'heal', strike: 'crit', pierce: 'ice', dark: 'crit' };
+const V130_FLASH_KIND = { fire: 'fire', ice: 'ice', bolt: 'bolt', holy: 'holy', poison: 'poison', slash: 'slash', heal: 'heal', strike: 'crit', pierce: 'ice', water: 'ice', dark: 'crit' };
 const V130_ELEM_TYPE = {
   fire: 'fire', flame: 'fire', burn: 'fire', inferno: 'fire',
   ice: 'ice', frost: 'ice', freeze: 'ice', cold: 'ice',
@@ -27937,9 +28040,10 @@ const V130_ELEM_TYPE = {
   slash: 'slash', cut: 'slash', blade: 'slash',
   strike: 'strike', blunt: 'strike', smash: 'strike', impact: 'strike',
   pierce: 'pierce', shot: 'pierce', arrow: 'pierce', spear: 'pierce', thrust: 'pierce',
+  water: 'water', aqua: 'water', stream: 'water', jet: 'water',
   heal: 'heal', buff: 'heal', shield: 'heal', barrier: 'heal', restore: 'heal'
 };
-const V130_VFX_TYPES = ['fire', 'ice', 'bolt', 'holy', 'poison', 'dark', 'slash', 'strike', 'pierce', 'heal'];
+const V130_VFX_TYPES = ['fire', 'ice', 'bolt', 'holy', 'poison', 'dark', 'slash', 'strike', 'pierce', 'water', 'heal'];
 const V130_TYPE_BY_EXTRA = {
   slash: 'slash', sweep: 'slash', gale: 'slash', dragonSlash: 'slash', twinDragons: 'slash', spiritWind: 'slash', beastBite: 'slash',
   pierce: 'pierce', arrowRain: 'pierce', soundWave: 'pierce', falconDive: 'pierce',
@@ -28778,6 +28882,7 @@ function v115TextStyle(ks, sc) {
   if (k.indexOf('weak') >= 0) { color = '#8fd8ff'; px = 13 * sc; }
   if (k.indexOf('shieldpop') >= 0) { color = '#7fc4ff'; px = 14 * sc; }
   if (k.indexOf('v108-hit-up') >= 0) { color = '#ffe9b0'; px = 14.5 * sc; }
+  if (k.indexOf('status') >= 0) { color = '#c9f0ff'; px = 11.5 * sc; }
   return { color: color, px: Math.max(9, Math.round(px)) };
 }
 function v115DrawText(ctx, it, p, W, H) {
@@ -29325,6 +29430,8 @@ function dmgPop(x, y, text, kind = 'dmg') {
 }
 function spawnFloat(uid, text, kind = 'dmg') {
   const p = spriteLocal(uid); if (!p) return;
+  // ⚔️ v150: 디버프·상태 텍스트(↓방어깎기·약화·기절 등)는 이름·체력바를 덮지 않게 머리 위로 띄운다
+  if (typeof v150SpawnStatusFloat === 'function' && (kind === 'status' || v150IsStatusText(text))) { if (v150SpawnStatusFloat(uid, text)) return; }
   dmgPop(p.x + p.w / 2, p.y + p.h * 0.35, text, kind);
 }
 function hexToRgba(hex, a) {
@@ -38393,6 +38500,7 @@ async function executeEnemyTurn(enemy) {
   const v119MeleeAtk = v119EnemyAttackIsMelee(actSk);
   if (v119MeleeAtk) await v119EnemyLunge(enemy, targets.map(t => t.uid), { ms: 170, heavy: heavyBoss });
   else await v119EnemyCastRecoil(enemy, { ms: 90 });
+  try { if (typeof v150OnEnemyAttackWindup === 'function') v150OnEnemyAttackWindup(enemy, actSk, targets, { isMulti: isMulti, rg: rg }); } catch (eV150w) {} // ⚔️ v150: 적 원거리·관통 → 실제 비행 투사체(화살/물줄기) 발사
   renderBattle();
   await sleep(isMulti ? 120 : 50);
   const eb = run.enemyBuffs || null;
@@ -42872,6 +42980,7 @@ function renderBattle() {
     const isEnemy = u.side === 'enemy';
     return `<span class="turn-chip ${isEnemy ? 'enemy' : 'ally'} ${i === 0 ? 'active now' : ''}" title="${isEnemy ? '적 차례' : '아군 차례'} · ${escapeHtml(u.name)}${u.side === 'ally' && u.bp ? ' · BP ' + u.bp : ''}"><span class="tc-ord">${i === 0 ? '▶' : (i + 1)}</span><span class="tc-side">${isEnemy ? '👹' : '🛡️'}</span>${escapeHtml(u.name)}${trU}${u.side === 'ally' && u.bp ? ' ⚡' + u.bp : ''}</span>`;
   }).join('') + (_tqRest > 0 ? `<span class="turn-chip more">+${_tqRest}</span>` : ''));
+  try { if (typeof v150FitTurnStrip === 'function') v150FitTurnStrip(document.getElementById('turn-strip')); } catch (eV150ts) {}
 
   // 🎯 v66: 사용자가 클릭해 지정한 타겟(targetLockedUid) — 살아 있으면 최우선 유지, 죽었으면 자동으로 해제
   if (run.targetLockedUid) {
@@ -42936,7 +43045,7 @@ function renderBattle() {
     // 🔧 v46 → v80: head-stack 은 빈 껍데기만 유지(레이아웃 계측 호환 · 시각적으로 완전히 비움)
     const eUidKey = (e.uid || ('e' + idx)) + '|' + idx + '|' + eslot + (v129BvOn() ? '|bv' : ''); // 🧭 v129: 백뷰/사이드 전환 시 행 재구성
     return { key: eUidKey, fitKey: feetChips, html: `<div class="unit-anchor" data-slot="${eslot}" data-side="enemy" style="left:${formationSlotLeftPct(eslot).toFixed(3)}%;top:${formationSlotTopPct(eslot).toFixed(3)}%;">
-      <div class="unit enemy ${e.hp <= 0 ? 'dead' : ''} ${isTarget ? 'targeted' : ''} ${e.uid === activeUid ? 'acting' : ''} ${e.broken ? 'broken' : ''}${e.elite ? ' elite' : ''}${e.eliteSurprise ? ' elite-surprise' : ''}${bossCls}${v116MobCls}${chargeCls}${intrCls}${e.v121Echo ? ' v121-echo' : ''}${chipModeCls ? ' ' + chipModeCls : ''}${stFxCls ? ' ' + stFxCls + ' has-status' : ''}${v132BvEnemyFaceRight(eslot) ? ' v132-face-r' : ''}${v133FvOn() ? ' v133-fv v133-fv-' + v133FvKeyForEnemy(e) + (typeof v149MobClsForEnemy === 'function' ? v149MobClsForEnemy(e) : '') : ''}" data-eidx="${idx}" data-uid="${e.uid}" data-slot="${eslot}">
+      <div class="unit enemy ${e.hp <= 0 ? 'dead' : ''} ${isTarget ? 'targeted' : ''} ${e.uid === activeUid ? 'acting' : ''} ${e.broken ? 'broken' : ''}${e.elite ? ' elite' : ''}${e.eliteSurprise ? ' elite-surprise' : ''}${bossCls}${v116MobCls}${chargeCls}${intrCls}${e.v121Echo ? ' v121-echo' : ''}${chipModeCls ? ' ' + chipModeCls : ''}${stFxCls ? ' ' + stFxCls + ' has-status' : ''}${v132BvEnemyFaceRight(eslot) ? ' v132-face-r' : ''}${v133FvOn() ? ' v133-fv v133-fv-' + v133FvKeyForEnemy(e) + (typeof v149MobClsForEnemy === 'function' ? v149MobClsForEnemy(e) : '') + (typeof v150ActClsForEnemy === 'function' ? v150ActClsForEnemy(e) : '') : ''}" data-eidx="${idx}" data-uid="${e.uid}" data-slot="${eslot}">
         ${bossOverlay}
         <div class="enemy-head-stack" aria-hidden="true"></div>
         <div class="sprite-wrap sprite-bob"><div class="unit-shadow"></div>${(run.bossArena && e.bossTier) ? '<div class="v108-boss-floor" aria-hidden="true"></div>' : ''}${intrAura}${stFxCls ? '<span class="st-aura" aria-hidden="true"></span>' : ''}${e.v108Phase2 ? '<span class="v108-phase2-aura" aria-hidden="true"></span>' : ''}${(e.v108PhaseShield > 0) ? '<span class="v108-shield-dome phase" aria-hidden="true"></span>' : (e.guardBarrierActive ? '<span class="v108-shield-dome barrier" aria-hidden="true"></span>' : '')}${e.v121Echo ? v121EchoSpriteHtml(e) : (v133FvOn() ? v133FvEnemyHtml(e) : drawEnemySVG(e, '100%'))}${(typeof v140BossCrackHtml === 'function') ? v140BossCrackHtml(e) : ''}</div>
@@ -45730,7 +45839,14 @@ function v129ApplyBackViewLayout(geo, built, W, H, cy, rowGap, Aall, Eall) {
       const baseY = H - bottomPad - maxUi - halfS;
       const margin = n <= 4 ? 0.16 : (n === 5 ? 0.095 : 0.075);
       const cap = n <= 3 ? 0.34 : 0.24;
-      const xs = v129BvRowXs(n, W, margin, cap);
+      // ⚔️ v150: 모바일 6인 — +배율 영웅 스프라이트와 이름이 양끝에서 잘리지 않도록 실측 기준 여백 확보
+      let _hs150 = 1;
+      try { const _st150 = document.getElementById('stage'); const _cs150 = _st150 ? getComputedStyle(_st150) : null; _hs150 = parseFloat((_cs150 && _cs150.getPropertyValue('--v146-hs')) || '') || 1; } catch (eHs150) {}
+      const _narrow150 = (typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 460);
+      const _pad150 = _narrow150 ? 8 : 3;
+      const _needMargin150 = Math.min(0.22, (halfS * _hs150 + _pad150) / W);
+      const _marginEff150 = Math.max(margin, _needMargin150);
+      const xs = v129BvRowXs(n, W, _marginEff150, cap);
       list.forEach(function (e, i) {
         const x = xs[i];
         const arc = Math.min(12 * U, 10 * U * (1 - Math.pow((x - W / 2) / (W / 2), 2)));
@@ -46595,6 +46711,11 @@ function v132EnemySkillFxElem(enemy, actSk, rg) {
   const range = rg || sk.range || 'melee';
   const el = String(sk.elem || '').toLowerCase();
   if (el && typeof ELEM_COLORS !== 'undefined' && ELEM_COLORS[el]) return el;
+  // 🌊 v150: 물줄기·물대포·파란 슬라임·슬라임 창병 → water (slime→poison 오매핑 · 보라 모자이크 제거)
+  { const _m150 = String((enemy && (enemy.monsterId || enemy.id)) || ''); const _n150 = String(sk.name || '') + ' ' + String(sk.tag || '');
+    if (_m150 === 'slime_blue' || _m150 === 'slime_lancer' || /물줄기|물대포|아쿠아|급류|수류/.test(_n150)) return 'water';
+    // 독 속성이 없는 일반 슬라임(초록·방패 등)의 점액도 보라 독 소용돌이 대신 아쿠아 물줄기로 (진짜 독 슬라임만 poison 유지)
+    if (String((enemy && enemy.kind) || '') === 'slime' && String((enemy && enemy.tag) || '') !== 'poison' && !/spore|swamp_slime|toxic/.test(_m150)) return 'water'; }
   // ⚡ v140: 스킬 이름 키워드로 속성 판정 — 원거리(ranged) 스킬이 전부 번개(bolt) VFX 로 나가던 오매핑 수정 (그림자 습격 · 화살 · 투척 · 화염구 등)
   const nm = String(sk.name || '') + ' ' + String(sk.tag || '');
   if (/독|맹독|점액|포자|역병|산성/.test(nm)) return 'poison'; // 기존 독 키워드 유지 (몬스터 전용 · 빛 점액 등)
@@ -46748,6 +46869,7 @@ function v133FvDelayFor(uid) {
   return ((hsh % 2800) / 1000).toFixed(2) + 's';
 }
 function v133FvEnemyHtml(e) {
+  try { if (typeof v150ActEnemyHtml === 'function') { const _v150eh = v150ActEnemyHtml(e); if (_v150eh) return _v150eh; } } catch (e150eh) {} // ⚔️ v150: 3포즈 액션 몹(슬라임 창병) — ACTION3_MOB_MAP
   try { if (typeof v149MobEnemyHtml === 'function') { const _v149eh = v149MobEnemyHtml(e); if (_v149eh) return _v149eh; } } catch (e149eh) {} // 🐉 v149: 몹 ↘ 모듈형 합성(단일 스프라이트 유지 · .v149-mob-mir 좌우 반전)
   try { if (typeof v138EliteEnemyHtml === 'function') { const _v138eh = v138EliteEnemyHtml(e); if (_v138eh) return _v138eh; } } catch (e138eh) {} // 🏆 v138: 정예 몹 장비 합성(elite_mob_gear 9종)
   const key = v133FvKeyForEnemy(e);
@@ -51924,8 +52046,10 @@ function v146Num(v, fb) { var n = Number(v); return (isFinite(n) && v !== null &
 function v146Clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
 function v146IsOn() { return V146_ENABLED_ON !== false && V146_GAME.motionOn !== false; }
 function v146CamOn() { return v146IsOn() && V146_CAMERA_ON !== false && V146_GAME.cameraOn !== false; }
-function v146ClampZoom(z) { z = v146Num(z, 1.06); return Math.round(v146Clamp(z, 1.05, 1.08) * 1000) / 1000; }
-function v146ClampOrigin(x, y) { return { x: Math.round(v146Clamp(v146Num(x, 50), 18, 82) * 100) / 100, y: Math.round(v146Clamp(v146Num(y, 55), 15, 85) * 100) / 100 }; }
+function v146Narrow() { try { if (typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 460) return true; var st = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('stage') : null; return !!(st && st.clientWidth && st.clientWidth <= 460); } catch (e) { return false; } }
+function v146HeroScale() { return v146Narrow() ? 1.14 : V146_HERO_SCALE; }
+function v146ClampZoom(z) { z = v146Num(z, 1.06); if (v146Narrow()) return Math.round(v146Clamp(z, 1.02, 1.035) * 1000) / 1000; return Math.round(v146Clamp(z, 1.05, 1.08) * 1000) / 1000; }
+function v146ClampOrigin(x, y) { var _lo = v146Narrow() ? 25 : 18, _hi = v146Narrow() ? 75 : 82; return { x: Math.round(v146Clamp(v146Num(x, 50), _lo, _hi) * 100) / 100, y: Math.round(v146Clamp(v146Num(y, 55), 15, 85) * 100) / 100 }; }
 // .u-ui 역변환: 부모(전장 레이어)가 O 중심으로 z 배 확대될 때, 자식(중심 C)이 제자리·제크기로 보이도록
 //   t = (1/z - 1)(C - O) · s = 1/z   (부모 scale 이 자식 translate 에도 곱해지므로 z 로 나눈 값)
 function v146ComputeUiComp(cx, cy, ox, oy, z) {
@@ -52112,7 +52236,7 @@ function v146MeasureLift() {
     if (!h) return 0;
     var aw = st.querySelector('.ally-row .unit.ally .a-arrow');
     var ah = aw ? (aw.offsetHeight || 0) : 0; // ▼ 화살표 높이만큼 더 띄워야 커진 머리 위로 겹치지 않는다
-    var lift = Math.round(h * (V146_HERO_SCALE - 1)) + Math.max(0, ah);
+    var lift = Math.round(h * (v146HeroScale() - 1)) + Math.max(0, ah);
     if (st.style && st.style.setProperty) st.style.setProperty('--v146-lift', lift + 'px');
     V146_LIFT = lift;
     return lift;
@@ -52124,7 +52248,7 @@ function v146EnsureStage() {
     var st = document.getElementById('stage'); if (!st || !st.classList) return;
     if (v146IsOn()) { if (!st.classList.contains('v146-on')) st.classList.add('v146-on'); }
     else if (st.classList.contains('v146-on')) st.classList.remove('v146-on');
-    if (st.style && st.style.setProperty) st.style.setProperty('--v146-hs', String(V146_HERO_SCALE));
+    if (st.style && st.style.setProperty) st.style.setProperty('--v146-hs', String(v146HeroScale()));
     if (!V146_LIFT) v146MeasureLift();
     v146InitCamLayers();
   } catch (e) {}
@@ -52296,9 +52420,31 @@ function v146CamStart(opts) {
         if (rr && rr.width) sps[units[i].uid] = { x: (rr.left + rr.width / 2) - sb.left, y: (rr.top + rr.height / 2) - sb.top };
       }
       V146_CAM.c = centers; V146_CAM.sp = sps;
+      // ⚔️ v150: 줌 시 양끝 유닛(스프라이트 + 이름/HP)이 화면 밖으로 밀리지 않도록 비확대 콘텐츠 경계 저장
+      var minL = sb.width, maxR = 0, minT = sb.height, maxB = 0;
+      for (var bi = 0; bi < units.length; bi++) {
+        var rw = units[bi].el.querySelector ? units[bi].el.querySelector('.sprite-wrap') : null;
+        var rr2 = (rw && rw.getBoundingClientRect) ? rw.getBoundingClientRect() : null;
+        var ru = (units[bi].ui && units[bi].ui.getBoundingClientRect) ? units[bi].ui.getBoundingClientRect() : null;
+        if (rr2 && rr2.width) { minL = Math.min(minL, rr2.left - sb.left); maxR = Math.max(maxR, rr2.right - sb.left); minT = Math.min(minT, rr2.top - sb.top); maxB = Math.max(maxB, rr2.bottom - sb.top); }
+        if (ru && ru.width) { minL = Math.min(minL, ru.left - sb.left); maxR = Math.max(maxR, ru.right - sb.left); minT = Math.min(minT, ru.top - sb.top); maxB = Math.max(maxB, ru.bottom - sb.top); }
+      }
+      V146_CAM.bounds = (maxR > minL) ? { l: minL, r: maxR, t: minT, b: maxB } : null;
     }
     var uic = {}, uiCount = 0;
     for (var k in centers) { var c0 = centers[k]; if (!c0) continue; uic[k] = v146ComputeUiComp(c0.x, c0.y, oxPx, oyPx, z); uiCount++; }
+    // ⚔️ v150: 확대 후 콘텐츠가 스테이지 밖으로 나가지 않도록 translate 를 클램프
+    var txCam = 0, tyCam = 0;
+    var bd = V146_CAM.bounds;
+    if (bd) {
+      var L0 = oxPx + (bd.l - oxPx) * z, R0 = oxPx + (bd.r - oxPx) * z;
+      var T0 = oyPx + (bd.t - oyPx) * z, B0 = oyPx + (bd.b - oyPx) * z;
+      var loX = 0.5 - L0, hiX = sb.width - 0.5 - R0;
+      var loY = 0.5 - T0, hiY = sb.height - 0.5 - B0;
+      txCam = (loX <= hiX) ? v146Clamp(0, loX, hiX) : Math.round((loX + hiX) / 2 * 10) / 10;
+      tyCam = (loY <= hiY) ? v146Clamp(0, loY, hiY) : Math.round((loY + hiY) / 2 * 10) / 10;
+      txCam = Math.round(txCam * 10) / 10; tyCam = Math.round(tyCam * 10) / 10;
+    }
     v146CamCancelTimers();
     var inMs = Math.max(40, Math.round(v146Num(opts.inMs, 90)));
     var holdMs = Math.max(40, Math.round(v146Num(opts.holdMs, 170)));
@@ -52308,6 +52454,8 @@ function v146CamStart(opts) {
     V146_CAM.kind = opts.kind || 'attack'; V146_CAM.t0 = Date.now(); V146_CAM.count++; V146_CAM.endAt = V146_CAM.t0 + inMs + holdMs + retMs;
     if (st.style && st.style.setProperty) {
       st.style.setProperty('--v146-z', String(z));
+      st.style.setProperty('--v146-tx', txCam + 'px');
+      st.style.setProperty('--v146-ty', tyCam + 'px');
       st.style.setProperty('--v146-ox', ox + '%');
       st.style.setProperty('--v146-oy', oy + '%');
       st.style.setProperty('--v146-ui-inv', String(Math.round((1 / z) * 10000) / 10000));
@@ -52322,7 +52470,7 @@ function v146CamStart(opts) {
     var seq = ++V146_CAM.seq;
     V146_CAM.timers.push(setTimeout(function () { try { if (seq === V146_CAM.seq && V146_CAM.active) { var s2 = document.getElementById('stage'); if (s2 && s2.classList) { s2.classList.remove('v146-cam-in'); s2.classList.add('v146-cam-out'); V146_CAM.in = false; } } } catch (e1) {} }, inMs + holdMs));
     V146_CAM.timers.push(setTimeout(function () { try { if (seq === V146_CAM.seq) v146CamEnd(); } catch (e2) {} }, inMs + holdMs + retMs + 20));
-    V146_GAME.zoomCount++; V146_GAME.lastZoom = { z: z, ox: ox, oy: oy, kind: V146_CAM.kind, targetUid: V146_CAM.targetUid || null, inMs: inMs, holdMs: holdMs, retMs: retMs, uiCount: uiCount, at: Date.now() };
+    V146_GAME.zoomCount++; V146_GAME.lastZoom = { z: z, ox: ox, oy: oy, tx: txCam, ty: tyCam, kind: V146_CAM.kind, targetUid: V146_CAM.targetUid || null, inMs: inMs, holdMs: holdMs, retMs: retMs, uiCount: uiCount, at: Date.now() };
     return true;
   } catch (e) { return false; }
 }
@@ -52332,10 +52480,10 @@ function v146CamEnd(force) {
     var st = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('stage') : null;
     if (st && st.classList) {
       st.classList.remove('v146-cam', 'v146-cam-in', 'v146-cam-out');
-      if (st.style && st.style.removeProperty) { st.style.removeProperty('--v146-z'); st.style.removeProperty('--v146-ox'); st.style.removeProperty('--v146-oy'); st.style.removeProperty('--v146-ui-inv'); }
+      if (st.style && st.style.removeProperty) { st.style.removeProperty('--v146-z'); st.style.removeProperty('--v146-tx'); st.style.removeProperty('--v146-ty'); st.style.removeProperty('--v146-ox'); st.style.removeProperty('--v146-oy'); st.style.removeProperty('--v146-ui-inv'); }
     }
     v146ClearUiVars();
-    V146_CAM.active = false; V146_CAM.in = false; V146_CAM.uic = {}; V146_CAM.c = {}; V146_CAM.sp = {};
+    V146_CAM.active = false; V146_CAM.in = false; V146_CAM.uic = {}; V146_CAM.c = {}; V146_CAM.sp = {}; V146_CAM.bounds = null;
     return true;
   } catch (e) { return false; }
 }
@@ -52361,7 +52509,7 @@ function v146DisableAll() {
     for (var i = 0; i < list.length; i++) { try { list[i].play(); } catch (e2) {} }
     var st = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('stage') : null;
     if (st && st.classList) st.classList.remove('v146-on', 'v146-cam', 'v146-cam-in', 'v146-cam-out');
-    if (st && st.style && st.style.removeProperty) { st.style.removeProperty('--v146-z'); st.style.removeProperty('--v146-ox'); st.style.removeProperty('--v146-oy'); st.style.removeProperty('--v146-ui-inv'); st.style.removeProperty('--v146-lift'); }
+    if (st && st.style && st.style.removeProperty) { st.style.removeProperty('--v146-z'); st.style.removeProperty('--v146-tx'); st.style.removeProperty('--v146-ty'); st.style.removeProperty('--v146-ox'); st.style.removeProperty('--v146-oy'); st.style.removeProperty('--v146-ui-inv'); st.style.removeProperty('--v146-lift'); }
     V146_LIFT = 0;
     // 흔적 정리 — 남은 .v146-* 클래스/궤적 제거
     if (typeof document !== 'undefined' && document.querySelectorAll) {
@@ -53447,6 +53595,550 @@ try {
 try { v149Sync(); } catch (e4) {}
 try { if (typeof document !== 'undefined' && document && document.createElement && typeof Image !== 'undefined') { v149Preload(); } } catch (e5) {}
 
+
+// ===== ⚔️ v150: 3포즈 몹 액션 · 적 투사체/물줄기 · 상태 텍스트 · 턴바 정리 (work/v150_work/v150_module.js) =====
+// ===== ⚔️ v150 런타임 — 3포즈 몹 액션(슬라임 창병) · 적 투사체/물줄기 · 상태 텍스트 · 턴바 정리 =====
+var V150_ON = true;
+var V150_GAME = {
+  version: '150.0.0', on: true,
+  action3: { definitions: 1, plays: 0, last: null, states: 0 },
+  enemyProj: { arrows: 0, water: 0, orbs: 0, suppressed: 0, impacts: 0, last: null, plans: [] },
+  statusFloats: 0, turnStripTrims: 0, errors: []
+};
+try { if (typeof window !== 'undefined') window.V150_GAME = V150_GAME; } catch (eV150g) {}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// A. 3포즈 몹 액션 — 맵에 추가만 하면 dots 가 보낸 다른 3포즈 시트도 바로 꽂힌다
+//    { 키(monsterId): { name, frames:{idle, ready, attack}, timing:{readyMs, attackMs} } }
+//    frames: 260×160 RGBA WebP (몸통 중심 x=90 · 발바닥 y=157 공통 정렬 → CSS left:-4px / width:163%)
+// ─────────────────────────────────────────────────────────────────────────────
+var V150_ACTION3_MOB_MAP = {
+  slime_lancer: {
+    key: 'slime_lancer', name: '슬라임 창병',
+    frames: {
+      idle:   'assets/mobs/slime_lancer_f1.webp', // 대기 (창 세우고 서 있음)
+      ready:  'assets/mobs/slime_lancer_f2.webp', // 준비 (몸 웅크리고 창 수평)
+      attack: 'assets/mobs/slime_lancer_f3.webp'  // 공격 (창 찌르기 + 물결 칼날)
+    },
+    timing: { readyMs: 200, attackMs: 260 }
+  }
+};
+var V150_ACT_STATE = {}; // uid → { key, pose:'f1'|'f2'|'f3', timers:[] }
+
+function v150ActKeyForEnemy(e) {
+  try {
+    if (V150_ON === false || !e) return null;
+    var mid = String(e.monsterId || e.id || '');
+    if (V150_ACTION3_MOB_MAP[mid]) return mid;
+    var nm = String(e.name || '');
+    for (var k in V150_ACTION3_MOB_MAP) { if (V150_ACTION3_MOB_MAP[k].name === nm) return k; }
+  } catch (err) {}
+  return null;
+}
+function v150ActClsForEnemy(e) { try { return v150ActKeyForEnemy(e) ? ' v150-act-mob' : ''; } catch (err) { return ''; } }
+function v150ActEnemyHtml(e) {
+  try {
+    if (V150_ON === false) return '';
+    var key = v150ActKeyForEnemy(e); if (!key) return '';
+    var vk = (typeof v149MobKeyForEnemy === 'function') ? v149MobKeyForEnemy(e) : null;
+    if (!vk) return '';
+    var def = V150_ACTION3_MOB_MAP[key];
+    var skin = (typeof V149_SKIN_PREFIX === 'string' && vk.indexOf(V149_SKIN_PREFIX) === 0) ? vk.slice(V149_SKIN_PREFIX.length) : key;
+    var uid = (e && e.uid) || key;
+    var st = V150_ACT_STATE[uid];
+    var pose = (st && st.key === key && st.pose) ? st.pose : 'f1';
+    var delay = '0.00s';
+    try { if (typeof v133FvDelayFor === 'function') delay = String(v133FvDelayFor(uid)); } catch (e0) {}
+    delay = delay.replace(/^-+/, '');
+    return '<span class="px-spr-wrap w100 v133-fv-wrap v149-mob-wrap v150-act-wrap" data-v133-fv="' + vk + '" data-v149-skin="' + skin + '" data-v150-mob="' + key + '" data-v150-pose="' + pose + '">' +
+      '<span class="v149-mob-mir">' +
+        '<i class="px-sprite v133-fv-sprite v150-act-frame v150-f1" data-v133-fv="' + vk + '" data-v149-skin="' + skin + '" style="background-image:url(\'' + def.frames.idle + '\');--v133-fv-d:-' + delay + '" aria-hidden="true"></i>' +
+        '<i class="v150-act-frame v150-f2" style="background-image:url(\'' + def.frames.ready + '\')" aria-hidden="true"></i>' +
+        '<i class="v150-act-frame v150-f3" style="background-image:url(\'' + def.frames.attack + '\')" aria-hidden="true"></i>' +
+      '</span></span>';
+  } catch (err) { return ''; }
+}
+function v150ActSetPose(uid, pose, key) {
+  var st = V150_ACT_STATE[uid] || (V150_ACT_STATE[uid] = { key: key || null, pose: 'f1', timers: [] });
+  st.pose = pose;
+  if (key) st.key = key;
+  V150_GAME.action3.states = Object.keys(V150_ACT_STATE).length;
+  try {
+    var el = (typeof unitEl === 'function') ? unitEl(uid) : null;
+    var wrap = el && el.querySelector ? el.querySelector('.v150-act-wrap') : null;
+    if (wrap) wrap.setAttribute('data-v150-pose', pose);
+  } catch (err) {}
+}
+function v150ActClearTimers(uid) {
+  var st = V150_ACT_STATE[uid]; if (!st) return;
+  for (var i = 0; i < st.timers.length; i++) { try { clearTimeout(st.timers[i]); } catch (e) {} }
+  st.timers = [];
+}
+function v150ActPlayAttack(uid, key) {
+  try {
+    if (V150_ON === false) return false;
+    if (!key) {
+      var u = (typeof getUnit === 'function' && typeof run !== 'undefined' && run) ? getUnit(uid) : null;
+      key = v150ActKeyForEnemy(u);
+    }
+    if (!key) return false;
+    var def = V150_ACTION3_MOB_MAP[key]; if (!def) return false;
+    var st = V150_ACT_STATE[uid] || (V150_ACT_STATE[uid] = { key: key, pose: 'f1', timers: [] });
+    v150ActClearTimers(uid);
+    var t = 1;
+    try { if (typeof v106PaceScale === 'function') t = Math.max(0.45, Math.min(1, Number(v106PaceScale()) || 1)); } catch (e0) {}
+    var readyMs = Math.max(55, Math.round(def.timing.readyMs * t));
+    var atkMs = Math.max(85, Math.round(def.timing.attackMs * t));
+    v150ActSetPose(uid, 'f2', key);
+    V150_GAME.action3.plays++;
+    V150_GAME.action3.last = { uid: uid, key: key, readyMs: readyMs, attackMs: atkMs, at: Date.now() };
+    st.timers.push(setTimeout(function () { v150ActSetPose(uid, 'f3', key); }, readyMs));
+    st.timers.push(setTimeout(function () { v150ActSetPose(uid, 'f1', key); }, readyMs + atkMs));
+    return true;
+  } catch (e1) { V150_GAME.errors.push('act:' + (e1 && e1.message)); return false; }
+}
+function v150ActAfterRender() {
+  try {
+    if (V150_ON === false) return 0;
+    var els = document.querySelectorAll('.v150-act-wrap');
+    var n = 0;
+    for (var i = 0; i < els.length; i++) {
+      var w = els[i];
+      var mob = w.getAttribute('data-v150-mob');
+      var unit = w.closest ? w.closest('.unit') : null;
+      var uid = unit && unit.getAttribute ? unit.getAttribute('data-uid') : null;
+      if (!uid || !mob) continue;
+      var st = V150_ACT_STATE[uid];
+      var pose = (st && st.key === mob && st.pose) ? st.pose : 'f1';
+      if (w.getAttribute('data-v150-pose') !== pose) w.setAttribute('data-v150-pose', pose);
+      n++;
+    }
+    return n;
+  } catch (e) { return 0; }
+}
+(function () {
+  try {
+    if (typeof playUnitAnim !== 'function' || playUnitAnim.__v150Wrapped) return;
+    var orig = playUnitAnim;
+    var wrapped = function (uid, anim, durMs) {
+      var r = orig.apply(this, arguments);
+      try {
+        if (V150_ON !== false && anim === 'attack') {
+          var u = (typeof getUnit === 'function' && typeof run !== 'undefined' && run) ? getUnit(uid) : null;
+          var key = v150ActKeyForEnemy(u);
+          if (key) v150ActPlayAttack(uid, key);
+        }
+      } catch (e1) {}
+      return r;
+    };
+    wrapped.__v150Wrapped = true;
+    playUnitAnim = wrapped;
+  } catch (e) {}
+})();
+(function () {
+  try {
+    if (typeof renderBattle !== 'function' || renderBattle.__v150Wrapped) return;
+    var orig = renderBattle;
+    var wrapped = function () {
+      var r = orig.apply(this, arguments);
+      try { v150ActAfterRender(); } catch (e) {}
+      return r;
+    };
+    wrapped.__v150Wrapped = true;
+    renderBattle = wrapped;
+  } catch (e) {}
+})();
+
+// ─────────────────────────────────────────────────────────────────────────────
+// B. 적 원거리·관통 → 실제 비행 투사체(v147 화살/구슬 · 물줄기 jet) + 착탄 이펙트
+//    · V130 'pierce' 직선 레이저 빔을 적 공격에서 제거 (다중 row_pierce 수직 꺾임 포함)
+//    · slime_blue 물줄기 관통/물대포 → 아쿠아 물줄기 투사체 + 스플래시
+//    · V130 'water' 타입(새로 추가)은 slime_lancer 관통 창 돌진 등 근접 관통 연출용
+// ─────────────────────────────────────────────────────────────────────────────
+try { if (typeof ELEM_COLORS !== 'undefined' && !ELEM_COLORS.water) ELEM_COLORS.water = ['#9eeaff', '#3fc8ff']; } catch (eWc) {}
+var V150_PENDING = {}; // 'auid>tuid' → 만료 timestamp
+
+function v150StageRectOf(uid) {
+  try {
+    if (typeof unitEl !== 'function' || typeof document === 'undefined') return null;
+    var el = unitEl(uid), st = document.getElementById('stage');
+    if (!el || !st) return null;
+    var sp = el.querySelector ? (el.querySelector('.sprite-wrap') || el) : el;
+    if (!sp || !sp.getBoundingClientRect || !st.getBoundingClientRect) return null;
+    var r = sp.getBoundingClientRect(), sr = st.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0 && sr.width > 0)) return null;
+    return { x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height };
+  } catch (e) { return null; }
+}
+function v150EnemyCastPlan(enemy, sk, opts) {
+  try {
+    if (V150_ON === false || !enemy || enemy.side !== 'enemy' || !sk) return null;
+    opts = opts || {};
+    if (opts.typeOverride) return null; // 보스 강공격 등 명시 오버라이드는 기존 V130 유지
+    if (sk.support === 'heal' || sk.support === 'heal_one' || sk.type === 'summon') return null;
+    var rg = String(sk.range || opts.rg || 'melee');
+    if (rg === 'melee' && !(String(enemy.monsterId || '') === 'slime_blue')) {
+      // 근접 기본기는 투사체 아님 (slime_lancer 만 예외적으로 아래 처리)
+      if (String(enemy.monsterId || '') !== 'slime_lancer') return null;
+    }
+    var nm = String(sk.name || '') + ' ' + String(sk.tag || '');
+    var mid = String(enemy.monsterId || enemy.id || '');
+    var ename = String(enemy.name || '');
+    var role = String(enemy.role || '');
+    // 1) 물 계열 — 파란 슬라임(물대포·물줄기 관통)
+    if (mid === 'slime_blue' || /물줄기|물대포|아쿠아|급류|수류/.test(nm + ' ' + ename)) {
+      return { projectile: true, kind: 'water', elem: 'water', impact: 'water', label: nm };
+    }
+    // 2) 슬라임 창병의 관통 창 돌진 — 3포즈 찌르기 + 아쿠아 창 물보라(V130 water)
+    if (mid === 'slime_lancer') {
+      return { projectile: false, typeOverride: 'water', elem: 'water', label: nm };
+    }
+    var fxElem = opts.elemOverride || null;
+    if (!fxElem && typeof v132EnemySkillFxElem === 'function') fxElem = v132EnemySkillFxElem(enemy, sk, rg);
+    var isArcherKind = /_archer$/.test(mid) || mid === 'goblin_archer' || /궁수|궁병|사수|석궁|화살|사격|저격|연사/.test(ename + ' ' + nm);
+    var rangedLike = (rg === 'ranged' || rg === 'row_pierce' || rg === 'col_aoe');
+    // 3) 궁수형 — 화살 투사체
+    if (isArcherKind && rangedLike) {
+      var imp = (fxElem && fxElem !== 'pierce' && fxElem !== 'poison') ? fxElem : 'slash';
+      return { projectile: true, kind: 'arrow', elem: 'arrow', impact: imp, label: nm };
+    }
+    // 4) 그 외 관통(pierce) 빔 → 화살 또는 구슬 투사체
+    var vtype = null;
+    try { if (typeof v130TypeForSkill === 'function') vtype = v130TypeForSkill(sk, enemy, opts); } catch (eT) {}
+    if (vtype === 'pierce' || (rangedLike && fxElem === 'pierce')) {
+      if (/화살|관통|사격|창|니들|꿰뚫/.test(nm) && role !== 'mage') return { projectile: true, kind: 'arrow', elem: 'arrow', impact: 'slash', label: nm };
+      return { projectile: true, kind: 'orb', elem: (fxElem && fxElem !== 'pierce') ? fxElem : 'ice', impact: (fxElem && fxElem !== 'pierce') ? fxElem : 'ice', label: nm };
+    }
+    return null;
+  } catch (e) { return null; }
+}
+function v150BuildWaterJet(acx, acy, tcx, tcy, dist, tempo) {
+  try {
+    var layer = (typeof v147Layer === 'function') ? v147Layer() : null; if (!layer) return null;
+    var dx = tcx - acx, dy = tcy - acy;
+    var dur = Math.max(90, Math.round(Math.min(240, Math.max(130, 90 + dist * 0.42)) * tempo));
+    var arc = -Math.round((3 + Math.min(4, dist * 0.012)) * 10) / 10;
+    var rot = (typeof v147Rotations === 'function') ? v147Rotations(dx, dy, arc) : [0, 0, 0, 0, 0];
+    var p = document.createElement('i');
+    p.className = 'v147-p v147-orb v147-e-water v150-jet';
+    p.setAttribute('aria-hidden', 'true');
+    p.style.left = acx + 'px'; p.style.top = acy + 'px';
+    var st = p.style;
+    st.setProperty('--v147-dx', dx + 'px'); st.setProperty('--v147-dy', dy + 'px'); st.setProperty('--v147-arc', arc + 'px');
+    st.setProperty('--v147-r0', rot[0] + 'deg'); st.setProperty('--v147-r1', rot[1] + 'deg'); st.setProperty('--v147-r2', rot[2] + 'deg');
+    st.setProperty('--v147-r3', rot[3] + 'deg'); st.setProperty('--v147-r4', rot[4] + 'deg');
+    st.setProperty('--v147-dur', dur + 'ms'); st.setProperty('--v147-s', '1.05');
+    st.animationDuration = dur + 'ms';
+    p.innerHTML = '<i class="v147-o-tail"></i><i class="v147-o-spark s1"></i><i class="v147-o-spark s2"></i><i class="v147-o-spark s3"></i><i class="v147-o-ring"></i><i class="v147-o-core"></i>';
+    layer.appendChild(p);
+    var done = false;
+    var fin = function () { if (done) return; done = true; try { if (p.parentNode) p.parentNode.removeChild(p); } catch (e1) {} };
+    try { p.addEventListener('animationend', function (ev) { if (!ev || ev.target === p) fin(); }); } catch (e2) {}
+    setTimeout(fin, dur + 240);
+    return { node: p, dur: dur };
+  } catch (e) { V150_GAME.errors.push('jet:' + (e && e.message)); return null; }
+}
+function v150LaunchEnemyProjectile(enemy, target, plan, o) {
+  o = o || {};
+  var ap = v150StageRectOf(enemy.uid), tp = v150StageRectOf(target.uid);
+  if (!ap || !tp) return 0;
+  var acx = ap.x + ap.w / 2, acy = ap.y + ap.h * 0.42;
+  var tcx = tp.x + tp.w / 2, tcy = tp.y + tp.h * 0.42;
+  var dx = tcx - acx, dy = tcy - acy, dist = Math.sqrt(dx * dx + dy * dy);
+  var tempo = 1; try { if (typeof v146Tempo === 'function') tempo = Math.max(0.3, Math.min(2, Number(v146Tempo()) || 1)); } catch (e0) {}
+  var delay = Math.max(0, Math.round((o.delay || 0) * tempo));
+  var run = function () {
+    try {
+      if (plan.kind === 'arrow' || plan.kind === 'orb') {
+        var layer = (typeof v147Layer === 'function') ? v147Layer() : null;
+        if (!layer || typeof v147PlanShots !== 'function' || typeof v147BuildNode !== 'function') return;
+        var shots = v147PlanShots({ dx: dx, dy: dy, tx: tcx, ty: tcy }, { kind: plan.kind, elem: (plan.kind === 'arrow' ? 'arrow' : (plan.elem || 'arcane')), tempo: tempo, boost: 1, shot: 1 });
+        if (shots && shots[0]) {
+          v147BuildNode(layer, shots[0], 0);
+          if (plan.kind === 'arrow') V150_GAME.enemyProj.arrows++; else V150_GAME.enemyProj.orbs++;
+          V150_GAME.enemyProj.last = { from: enemy.uid, to: target.uid, kind: plan.kind, elem: plan.elem, at: Date.now() };
+        }
+      } else if (plan.kind === 'water') {
+        var res = v150BuildWaterJet(acx, acy, tcx, tcy, dist, tempo);
+        if (res) {
+          V150_GAME.enemyProj.water++;
+          V150_GAME.enemyProj.last = { from: enemy.uid, to: target.uid, kind: 'water', elem: 'water', dur: res.dur, at: Date.now() };
+        }
+      }
+    } catch (e1) { V150_GAME.errors.push('launch:' + (e1 && e1.message)); }
+  };
+  if (delay > 0) setTimeout(run, delay); else run();
+  // 비행 시간 (착탄 예약용)
+  var flight = (plan.kind === 'water')
+    ? Math.max(90, Math.round(Math.min(240, Math.max(130, 90 + dist * 0.42)) * tempo))
+    : (plan.kind === 'arrow' ? Math.max(90, Math.round(Math.min(280, Math.max(120, 60 + dist * 0.34)) * tempo)) : Math.max(120, Math.round(Math.min(280, Math.max(150, 90 + dist * 0.4)) * tempo)));
+  return { flight: flight, delay: delay };
+}
+function v150SplashDom(cx, cy) {
+  try {
+    var layer = (typeof fxLayerEl === 'function') ? fxLayerEl() : null; if (!layer) return null;
+    var el = document.createElement('div');
+    el.className = 'v150-splash';
+    el.style.left = Math.round(cx) + 'px'; el.style.top = Math.round(cy) + 'px';
+    el.innerHTML = '<i class="s-ring"></i><i class="s-core"></i><i class="s-drop d1"></i><i class="s-drop d2"></i><i class="s-drop d3"></i><i class="s-drop d4"></i><i class="s-drop d5"></i><i class="s-drop d6"></i>';
+    layer.appendChild(el);
+    setTimeout(function () { try { el.remove(); } catch (e) {} }, 520);
+    return el;
+  } catch (e) { return null; }
+}
+function v150EnemyImpact(target, plan) {
+  try {
+    if (!target || V150_ON === false) return 0;
+    var tp = v150StageRectOf(target.uid); if (!tp) return 0;
+    var cx = tp.x + tp.w / 2, cy = tp.y + tp.h * 0.42;
+    var elem = (plan && plan.impact) || ((plan && plan.kind === 'water') ? 'water' : 'slash');
+    V150_GAME.enemyProj.impacts++;
+    if (typeof v115CanvasActive === 'function' && v115CanvasActive() && typeof V115VfxEngine !== 'undefined' && V115VfxEngine.ok) {
+      var pal = (typeof ELEM_COLORS !== 'undefined' && ELEM_COLORS[elem]) ? ELEM_COLORS[elem] : ELEM_COLORS.slash;
+      try { V115VfxEngine.spawnGlow(cx, cy, (plan && plan.kind === 'water') ? 58 : 40, pal[1], pal[0], 240); } catch (e0) {}
+      try { V115VfxEngine.sparkBurst(cx, cy, ((typeof ELEM_COLORS !== 'undefined' && ELEM_COLORS[elem]) ? elem : 'slash'), (plan && plan.kind === 'water') ? 8 : 5, (plan && plan.kind === 'water') ? 26 : 18, {}); } catch (e1) {}
+      if (plan && plan.kind === 'water') { try { V115VfxEngine.spawnRing(cx, cy, 4, 24, 'rgba(140,235,255,.9)', 2, 320, 0); } catch (e2) {} }
+    }
+    if (plan && plan.kind === 'water') v150SplashDom(cx, cy);
+    return 1;
+  } catch (e) { return 0; }
+}
+// executeEnemyTurn — 시전/돌진 직후·타격 루프 직전에 호출 (패치로 삽입)
+function v150OnEnemyAttackWindup(enemy, actSk, targets, info) {
+  try {
+    if (V150_ON === false || !enemy || !targets || !targets.length) return 0;
+    var rg = (actSk && actSk.range) || (info && info.rg) || 'melee';
+    var opts = { rg: rg, elemOverride: null };
+    try { opts.elemOverride = (typeof v132EnemySkillFxElem === 'function') ? v132EnemySkillFxElem(enemy, actSk, rg) : null; } catch (e0) {}
+    var plan = v150EnemyCastPlan(enemy, actSk, opts);
+    if (!plan || !plan.projectile) return 0;
+    V150_GAME.enemyProj.plans.push({ uid: enemy.uid, name: (actSk && actSk.name) || '', kind: plan.kind, targets: targets.length, at: Date.now() });
+    if (V150_GAME.enemyProj.plans.length > 30) V150_GAME.enemyProj.plans.shift();
+    var now = Date.now();
+    for (var i = 0; i < targets.length; i++) {
+      (function (t, idx) {
+        if (!t || t.hp <= 0) return;
+        V150_PENDING[enemy.uid + '>' + t.uid] = now + 1600;
+        var res = v150LaunchEnemyProjectile(enemy, t, plan, { delay: Math.round(idx * (plan.kind === 'water' ? 75 : 64)) });
+        if (res && res.flight) {
+          setTimeout(function () { try { v150EnemyImpact(t, plan); } catch (e2) {} }, res.delay + res.flight);
+        }
+      })(targets[i], i);
+    }
+    return targets.length;
+  } catch (e) { V150_GAME.errors.push('windup:' + (e && e.message)); return 0; }
+}
+// v130PlaySkillCast 래퍼 — 적 투사체 공격이면 V130(pierce 빔/독 소용돌이) 억제 + water 타입 라우팅
+(function () {
+  try {
+    if (typeof v130PlaySkillCast !== 'function' || v130PlaySkillCast.__v150Wrapped) return;
+    var orig = v130PlaySkillCast;
+    var wrapped = function (actor, target, sk, opts) {
+      opts = opts || {};
+      try {
+        if (V150_ON !== false && actor && actor.side === 'enemy') {
+          var plan = v150EnemyCastPlan(actor, sk, opts);
+          if (plan && plan.projectile) {
+            var key = actor.uid + '>' + (target && target.uid);
+            var exp = V150_PENDING[key];
+            if (exp && exp > Date.now()) {
+              delete V150_PENDING[key];
+              V150_GAME.enemyProj.suppressed++;
+              return null;
+            }
+            // windup 훅을 거치지 않은 예외(예고 강공격 등) → 같은 투사체로 즉시 폴백
+            var ap = v150StageRectOf(actor.uid), tp = target ? v150StageRectOf(target.uid) : null;
+            if (ap && tp) {
+              var res = v150LaunchEnemyProjectile(actor, target, plan, { delay: 0 });
+              if (res && res.flight) setTimeout(function () { try { v150EnemyImpact(target, plan); } catch (e2) {} }, res.flight);
+              V150_GAME.enemyProj.suppressed++;
+              return null;
+            }
+          }
+          if (plan && plan.typeOverride) {
+            var o2 = {}; for (var k in opts) o2[k] = opts[k];
+            o2.typeOverride = plan.typeOverride;
+            return orig.call(this, actor, target, sk, o2);
+          }
+        }
+      } catch (e) { V150_GAME.errors.push('wrap:' + (e && e.message)); }
+      return orig.apply(this, arguments);
+    };
+    wrapped.__v150Wrapped = true;
+    v130PlaySkillCast = wrapped;
+  } catch (e) {}
+})();
+
+// ─────────────────────────────────────────────────────────────────────────────
+// C. 상태 텍스트(↓방어깎기·약화·기절 등) — 이름/체력바를 덮지 않게 머리 위로
+// ─────────────────────────────────────────────────────────────────────────────
+function v150IsStatusText(t) {
+  t = String(t == null ? '' : t);
+  if (!t) return false;
+  if (/^[-+]\d/.test(t)) return false;            // 순수 피해/회복 숫자
+  if (/^⚔️-\d/.test(t)) return false;
+  return /방어깎기|약화|중독|화상\+|출혈|기절|빙결|도발|BP-|기폭|강인도|회피|빗나감|치감|슬로우|침묵|실명|표식|빙결파쇄/.test(t);
+}
+function v150StatusFloatY(uid, p) {
+  try {
+    if (typeof unitEl === 'function' && typeof document !== 'undefined') {
+      var el = unitEl(uid), st = document.getElementById('stage');
+      var sp = el && el.querySelector ? (el.querySelector('.sprite-wrap') || el) : el;
+      if (sp && st && sp.getBoundingClientRect && st.getBoundingClientRect) {
+        var r = sp.getBoundingClientRect(), sr = st.getBoundingClientRect();
+        if (r.height > 0 && sr.height > 0) return Math.max(4, r.top - sr.top - 3);
+      }
+    }
+  } catch (e) {}
+  return p ? (p.y - 4) : 20;
+}
+function v150SpawnStatusFloat(uid, text) {
+  try {
+    var p = (typeof spriteLocal === 'function') ? spriteLocal(uid) : null;
+    if (!p) return false;
+    var yTop = v150StatusFloatY(uid, p);
+    V150_GAME.statusFloats++;
+    if (typeof dmgPop === 'function') dmgPop(p.x + p.w / 2, yTop, text, 'status');
+    return true;
+  } catch (e) { return false; }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// D. 턴 순서 바 — 잘린 조각 대신 통째 칩 + "+N" 으로 정리
+// ─────────────────────────────────────────────────────────────────────────────
+function v150FitTurnStrip(el) {
+  try {
+    if (!el || !el.children) return 0;
+    var avail = el.clientWidth || 0;
+    if (!(avail > 20)) return 0;
+    var changed = 0;
+    var guard = 0;
+    while (el.scrollWidth > avail + 1 && guard++ < 14) {
+      var list = Array.prototype.slice.call(el.children);
+      if (list.length <= 1) break;
+      var more = el.querySelector('.turn-chip.more');
+      var rest = 0;
+      if (more) { rest = parseInt(more.textContent.replace(/[^0-9]/g, ''), 10) || 0; more.parentNode.removeChild(more); }
+      var list2 = Array.prototype.slice.call(el.children);
+      if (list2.length <= 1) break;
+      var last = list2[list2.length - 1];
+      rest++;
+      last.parentNode.removeChild(last);
+      var m = document.createElement('span');
+      m.className = 'turn-chip more';
+      m.textContent = '+' + rest;
+      el.appendChild(m);
+      changed++;
+    }
+    if (changed) V150_GAME.turnStripTrims++;
+    return changed;
+  } catch (e) { return 0; }
+}
+
+var V150Action3 = {
+  version: '150.0.0', MAP: V150_ACTION3_MOB_MAP,
+  keyForEnemy: v150ActKeyForEnemy, htmlForEnemy: v150ActEnemyHtml, clsForEnemy: v150ActClsForEnemy,
+  playAttack: v150ActPlayAttack, setPose: v150ActSetPose, afterRender: v150ActAfterRender,
+  stateOf: function (uid) { var s = V150_ACT_STATE[uid]; return s ? { key: s.key, pose: s.pose } : null; },
+  getState: function () { return V150_GAME.action3; }
+};
+var V150EnemyVfx = {
+  version: '150.0.0', planForCast: v150EnemyCastPlan, windup: v150OnEnemyAttackWindup,
+  launch: v150LaunchEnemyProjectile, impact: v150EnemyImpact, pending: V150_PENDING,
+  getState: function () { return V150_GAME.enemyProj; }
+};
+try {
+  if (typeof window !== 'undefined') {
+    window.V150Action3 = V150Action3; window.V150EnemyVfx = V150EnemyVfx;
+    Object.defineProperty(window, 'V150_ENABLED', {
+      configurable: true, enumerable: true,
+      get: function () { return V150_ON; },
+      set: function (v) { V150_ON = (v !== false); V150_GAME.on = V150_ON; }
+    });
+  }
+} catch (eExp) {}
+
 </script>
+<style id="v150-css">
+/* ===== ⚔️ v150 CSS — 3포즈 몹 액션 · 적 투사체/물줄기 · 상태 텍스트 · 모바일 카메라/HUD ===== */
+
+/* ── 1) 3포즈 몹 액션 프레임 (슬라임 창병) ── */
+.v150-act-wrap { position: relative; }
+.v150-act-wrap .v149-mob-mir { position: relative; display: block; width: 100%; height: 100%; transform-origin: 50% 50%; }
+html.v149-mob-on #stage.v129-bv.v133-fv-on .enemy-row .unit.enemy.v149-mob:not(.v132-face-r) .sprite-wrap .v133-fv-wrap.v150-act-wrap .v149-mob-mir { transform: scaleX(-1); }
+#stage.v129-bv.v133-fv-on .enemy-row .unit.enemy.v133-fv .sprite-wrap .v133-fv-wrap.v150-act-wrap .v150-act-frame {
+  position: absolute; inset: auto; bottom: 0; left: -4px; width: 163%; height: 100%;
+  background-size: 100% 100%; background-repeat: no-repeat; background-position: 0% 100%;
+  opacity: 0; transform: none; animation: none !important; pointer-events: none;
+  transition: opacity 36ms linear;
+}
+#stage.v129-bv.v133-fv-on .enemy-row .unit.enemy.v133-fv .sprite-wrap .v133-fv-wrap.v150-act-wrap[data-v150-pose="f1"] .v150-act-frame.v150-f1,
+#stage.v129-bv.v133-fv-on .enemy-row .unit.enemy.v133-fv .sprite-wrap .v133-fv-wrap.v150-act-wrap[data-v150-pose="f2"] .v150-act-frame.v150-f2,
+#stage.v129-bv.v133-fv-on .enemy-row .unit.enemy.v133-fv .sprite-wrap .v133-fv-wrap.v150-act-wrap[data-v150-pose="f3"] .v150-act-frame.v150-f3 { opacity: 1; }
+.v150-act-wrap[data-v150-pose="f2"] .v150-act-frame.v150-f1,
+.v150-act-wrap[data-v150-pose="f3"] .v150-act-frame.v150-f1 { opacity: 0 !important; }
+.v150-act-wrap[data-v150-pose="f3"] .v149-mob-mir { filter: drop-shadow(0 0 4px rgba(140, 240, 255, .42)); }
+
+/* ── 2) 적 투사체 — 물줄기(jet) · 착탄 스플래시 ── */
+.v147-e-water { --c1: #eafdff; --c2: #58d8ff; --c3: #1b8de0; }
+#v147-proj-layer .v147-p.v150-jet .v147-o-core {
+  width: 30px; height: 13px; left: -15px; top: -6.5px; border-radius: 70% 45% 45% 70%;
+  background: linear-gradient(90deg, rgba(120, 225, 255, 0) 0%, var(--c2) 35%, var(--c1) 70%, #ffffff 100%);
+  box-shadow: 0 0 8px var(--c2); animation: v150-jet-wob .16s linear infinite alternate;
+}
+#v147-proj-layer .v147-p.v150-jet .v147-o-tail {
+  width: 44px; height: 10px; left: -54px; top: -5px; border-radius: 60% 0 0 60%; opacity: .8;
+  background: radial-gradient(ellipse at 100% 50%, var(--c1) 0, var(--c2) 32%, transparent 72%);
+}
+#v147-proj-layer .v147-p.v150-jet .v147-o-ring {
+  width: 18px; height: 18px; left: -9px; top: -9px; border-radius: 50%; opacity: .55;
+  border: 2px solid rgba(160, 240, 255, .85); background: transparent;
+  animation: v150-jet-ring var(--v147-dur, 220ms) ease-out both;
+}
+#v147-proj-layer .v147-p.v150-jet .v147-o-spark { background: #dffaff; box-shadow: 0 0 5px #58d8ff; }
+@keyframes v150-jet-wob { from { scale: 1 0.86; } to { scale: 1.08 1.12; } }
+@keyframes v150-jet-ring { 0% { scale: .5; opacity: .8; } 100% { scale: 1.7; opacity: 0; } }
+
+.v150-splash { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 17; }
+.v150-splash > i { position: absolute; display: block; border-radius: 50%; }
+.v150-splash .s-ring { left: -24px; top: -11px; width: 48px; height: 22px; border: 2px solid rgba(160, 240, 255, .9); box-shadow: 0 0 10px rgba(70, 200, 255, .7); animation: v150-splash-ring 380ms ease-out forwards; }
+.v150-splash .s-core { left: -12px; top: -12px; width: 24px; height: 24px; background: radial-gradient(circle, #ffffff 0 22%, #7fe4ff 48%, rgba(40, 160, 230, 0) 72%); animation: v150-splash-core 300ms ease-out forwards; }
+.v150-splash .s-drop { width: 5px; height: 5px; background: #9eeaff; box-shadow: 0 0 4px #4fd6ff; animation: v150-splash-drop 420ms ease-out forwards; }
+.v150-splash .s-drop.d1 { --sx: -24px; --sy: -28px; }
+.v150-splash .s-drop.d2 { --sx: -12px; --sy: -36px; }
+.v150-splash .s-drop.d3 { --sx: 2px; --sy: -38px; }
+.v150-splash .s-drop.d4 { --sx: 15px; --sy: -33px; }
+.v150-splash .s-drop.d5 { --sx: 26px; --sy: -24px; }
+.v150-splash .s-drop.d6 { --sx: -31px; --sy: -15px; }
+@keyframes v150-splash-ring { 0% { scale: .45; opacity: 1; } 100% { scale: 1.35; opacity: 0; } }
+@keyframes v150-splash-core { 0% { scale: .4; opacity: 1; } 100% { scale: 1.5; opacity: 0; } }
+@keyframes v150-splash-drop { 0% { translate: 0 0; opacity: 1; scale: 1; } 100% { translate: var(--sx, 0px) var(--sy, -24px); opacity: 0; scale: .5; } }
+
+/* ── 3) 상태이상 플로팅 텍스트(DOM 폴백) ── */
+.dmg-pop.status { color: #c9f0ff; font-size: calc(11.5px * max(.85, var(--sc))); }
+
+/* ── 4) v146 카메라 — translate 클램프 변수 반영 ── */
+#stage.v146-cam.v146-cam-in .v146-cam-layer { transform: translate(var(--v146-tx, 0px), var(--v146-ty, 0px)) scale(var(--v146-z, 1.06)); }
+
+/* ── 5) 모바일(≤460px) — 6인 영웅 양끝 안전 · 카메라 줌 상한 · HUD/턴바 가독 ── */
+@media (max-width: 460px) {
+  #stage.v146-cam.v146-cam-in .v146-cam-layer { transform: translate(var(--v146-tx, 0px), var(--v146-ty, 0px)) scale(var(--v146-z, 1.035)); }
+  .hud-top { flex-wrap: wrap; row-gap: 2px; padding: 3px 5px 4px; gap: 3px 6px; }
+  .hud-left { flex: 1 1 100%; gap: 5px; min-width: 0; }
+  .hud-title { font-size: 10.5px; overflow: visible; text-overflow: clip; min-width: 0; }
+  .hud-right { flex: 1 1 100%; justify-content: space-between; gap: 2px; }
+  .hud-right .icon-btn.mini { padding: 2px 4px; font-size: 10px; }
+  .hud-score { margin: 0; font-size: 10px; }
+  .hud-score b { min-width: 2.2em; }
+  .turn-strip { max-width: calc(100% - 64px); }
+  .turn-chip { font-size: 9.5px; padding: 1px 4px; }
+  .turn-chip.active { font-size: 11px; padding: 1px 6px; }
+  /* 하단 행동바 — '▶ 노비스 3 ⚡ 부스트' 잘림 방지: 행동자 라벨이 한 줄 전체 사용 */
+  .action-left { flex-wrap: wrap; row-gap: 2px; }
+  .acting-label { flex: 1 1 100%; overflow: visible; text-overflow: clip; font-size: 11px; line-height: 1.15; }
+  .boost-panel { flex: 1 1 100%; justify-content: space-between; }
+}
+</style>
+</body>
 </body>
 </html>
