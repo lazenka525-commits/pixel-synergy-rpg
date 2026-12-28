@@ -35719,12 +35719,16 @@ function v89Hitstop(ms) {
     // 🚀 v96: `#stage.hitstop` 클래스 토글은 전장 서브트리(600+요소) 전체 스타일 재계산(5~20ms)을 유발
     //          → 지금 재생 중인 애니메이션만 Web Animations API 로 잠시 멈춘다 (같은 히트스톱 연출 · 재계산 0)
     try {
+      // v152: v146Hitstop 과 같은 공유 일시정지 목록 — 타이머가 겹쳐도 목록을 잃거나 paused 로 남기지 않는다
+      if (typeof v152HitstopPause === 'function') { v152HitstopPause(dur); window._v89HitstopTimer = (window.__v152HS && window.__v152HS.timer) || null; }
+      else {
       const anims = (typeof st.getAnimations === 'function') ? st.getAnimations({ subtree: true }) : [];
       for (let i = 0; i < anims.length; i++) { try { anims[i].pause(); } catch (e0) {} }
       clearTimeout(window._v89HitstopTimer);
       window._v89HitstopTimer = setTimeout(function () {
         for (let i = 0; i < anims.length; i++) { try { anims[i].play(); } catch (e0) {} }
       }, dur);
+      }
     } catch (e1) {}
   } catch (e) {}
 }
@@ -38651,6 +38655,13 @@ async function executeEnemyTurn(enemy) {
       } else addLog(`💀 ${target.name} 전투 불능...`);
     }
     renderBattle();
+    // v152: renderBattle 로 유닛 DOM 이 새로 만들어져도(체력·상태 갱신) 이 대상의 피격 플래시·흔들림을 새 DOM에 바로 다시 건다 (2번째 대상 포함)
+    try {
+      if (target) {
+        flashUnit(target.uid);
+        if (typeof v144PlayHitReact === 'function') v144PlayHitReact(target.uid, { isCrit: !!isCritHit, sourceEl: (typeof unitEl === 'function' && enemy) ? unitEl(enemy.uid) : null, v152NoHitstop: true });
+      }
+    } catch (eV152r) {}
     await sleep(isMulti ? 100 : 90);
   }
   // v12: 고유 스킬 부가효과 — 흡혈 / 실드 회복 / 적 아군 보호막·공격 강화
@@ -52331,6 +52342,13 @@ function v146Hitstop(ms) {
     var dur = Math.max(16, Math.round(v146Num(ms, 50) * t));
     V146_GAME.hitstops++; V146_GAME.lastHitstopMs = dur;
     if (typeof st.getAnimations !== 'function') return dur;
+    // v152: v89Hitstop 과 같은 공유 일시정지 목록을 써서 어느 타이머도 애니메이션을 paused 로 남기지 않는다
+    if (typeof v152HitstopPause === 'function') {
+      var _n152 = v152HitstopPause(dur);
+      V146_HS.paused = (window.__v152HS && window.__v152HS.list) ? window.__v152HS.list.slice() : [];
+      V146_HS.timer = (window.__v152HS && window.__v152HS.timer) ? window.__v152HS.timer : null;
+      return dur;
+    }
     var anims = []; try { anims = st.getAnimations({ subtree: true }) || []; } catch (e0) { anims = []; }
     for (var i = 0; i < anims.length; i++) { try { anims[i].pause(); } catch (e1) {} }
     V146_HS.paused = V146_HS.paused.concat(anims);
@@ -52548,9 +52566,9 @@ function v146SetCamera(on) {
     if (typeof v144PlayHitReact !== 'function' || v144PlayHitReact.__v146Wrapped) return;
     var orig = v144PlayHitReact;
     var wrapped = function (uid, opts) {
-      var r = orig.apply(this, arguments);
-      try { v146Hit(uid, opts); } catch (e1) {}
-      return r;
+      // v152: 히트스톱을 피격 리액트 애니메이션 '생성 전'에 호출 — 새로 만든 흔들림 애니메이션이 paused(ct 0) 로 갇히지 않게
+      if (!(opts && opts.v152NoHitstop)) { try { v146Hit(uid, opts); } catch (e1) {} }
+      return orig.apply(this, arguments);
     };
     wrapped.__v146Wrapped = true;
     v144PlayHitReact = wrapped;
@@ -54361,6 +54379,155 @@ try {
   }
 } catch (eExp) {}
 
+
+/* ===== ⚔️ v152: novice_greatsword 9포즈 v2 · Batch M1 9종 3포즈 · slime_gold→treasure_slime 복구 · 다중 타격 피격 흔들림 ===== */
+(function () {
+  try {
+    if (typeof window === 'undefined') return;
+    var V152_GAME = { version: '152.0.0', on: true, m1Keys: [], gsFrames: 9, restoredGold: false, hitGuards: 0, hitReapply: 0 };
+    window.V152_GAME = V152_GAME;
+
+    // ── 1) novice_greatsword 9포즈 v2 (F1→B1→F2→B2→F3→B3→F4→B4→F5 · greatsword_9pose_meta_v2 기준) ──
+    var V152_GS = {"frames": ["novice_greatsword_f1_idle.webp", "greatsword_b1_lift.webp", "novice_greatsword_f2_windup.webp", "greatsword_b2_topswing.webp", "novice_greatsword_f3_attack.webp", "greatsword_b3_drop.webp", "novice_greatsword_f4_skill_sp.webp", "greatsword_b4_recoil_v2.webp", "greatsword_f5_hit_v2.webp"], "poses": ["idle", "lift", "windup", "topswing", "attack", "drop", "skill_sp", "recoil", "hit"], "t": [420, 85, 130, 70, 75, 65, 180, 100, 200], "cw": 167, "ch": 200, "ax": 70, "by": 197, "wk": 0.79, "dir": "assets/v152/novice_greatsword"};
+    if (typeof V151_NOVICE_ACTION_MAP !== 'undefined' && V151_NOVICE_ACTION_MAP.greatsword) {
+      var gs = V151_NOVICE_ACTION_MAP.greatsword;
+      gs.frames = V152_GS.frames.slice();
+      gs.poses = V152_GS.poses.slice();
+      gs.t = V152_GS.t.slice();
+      gs.cw = V152_GS.cw; gs.ch = V152_GS.ch; gs.ax = V152_GS.ax; gs.by = V152_GS.by; gs.wk = V152_GS.wk;
+      gs.poseCount = 9; gs.dir = V152_GS.dir;
+      try { if (typeof V151_WP_POS !== 'undefined' && V151_WP_POS) delete V151_WP_POS.greatsword; } catch (e0) {}
+    }
+    if (typeof v151FrameSrc === 'function') {
+      var _v152OrigFrameSrc = v151FrameSrc;
+      window.v151FrameSrc = function (key, i) {
+        try {
+          if (key === 'greatsword') {
+            var INL = window.V152_INLINE;
+            if (INL && INL.greatsword && INL.greatsword[i - 1]) return INL.greatsword[i - 1];
+            var d = (typeof V151_NOVICE_ACTION_MAP !== 'undefined') ? V151_NOVICE_ACTION_MAP.greatsword : null;
+            if (d && d.frames[i - 1]) return (d.dir || 'assets/v152/novice_greatsword') + '/' + d.frames[i - 1];
+          }
+        } catch (e1) {}
+        return _v152OrigFrameSrc(key, i);
+      };
+    }
+
+    // ── 2) Batch M1 9종 3포즈 (v150 3포즈 몹 맵 확장 · 몹별 anchor/baseline 지오메트리 정규화) ──
+    var V152_M1 = {"shield_slime": {"key": "slime_shield", "name": "방패 슬라임", "files": ["slime_shield_f1_idle.webp", "slime_shield_f2_windup.webp", "slime_shield_f3_attack.webp"], "timing": [560, 200, 240], "cw": 200, "ch": 164, "ax": 94, "by": 161, "geo": {"l": -8.22, "t": -0.07, "w": 121.95, "h": 100}}, "slime_archer": {"key": "slime_archer", "name": "슬라임 궁수", "files": ["slime_archer_f1_idle.webp", "slime_archer_f2_windup.webp", "slime_archer_f3_attack.webp"], "timing": [560, 200, 240], "cw": 199, "ch": 193, "ax": 95, "by": 190, "geo": {"l": -0.12, "t": -0.35, "w": 103.11, "h": 100}}, "slime_blue": {"key": "slime_blue", "name": "파란 슬라임", "files": ["slime_blue_f1_idle.webp", "slime_blue_f2_windup.webp", "slime_blue_f3_attack.webp"], "timing": [560, 200, 240], "cw": 199, "ch": 179, "ax": 93, "by": 176, "geo": {"l": -2.85, "t": -0.22, "w": 111.17, "h": 100}}, "slime_green": {"key": "slime_green", "name": "초록 슬라임", "files": ["slime_green_f1_idle.webp", "slime_green_f2_windup.webp", "slime_green_f3_attack.webp"], "timing": [560, 200, 240], "cw": 198, "ch": 136, "ax": 85, "by": 133, "geo": {"l": -13.4, "t": 0.31, "w": 145.59, "h": 100}}, "goblin_archer": {"key": "goblin_archer", "name": "고블린 궁수", "files": ["goblin_archer_f1_idle.webp", "goblin_archer_f2_windup.webp", "goblin_archer_f3_attack.webp"], "timing": [560, 200, 240], "cw": 191, "ch": 200, "ax": 74, "by": 197, "geo": {"l": 12.1, "t": -0.4, "w": 95.5, "h": 100}}, "goblin_assassin": {"key": "goblin_assassin", "name": "고블린 암살자", "files": ["goblin_assassin_f1_idle.webp", "goblin_assassin_f2_windup.webp", "goblin_assassin_f3_attack.webp"], "timing": [560, 200, 240], "cw": 199, "ch": 189, "ax": 96, "by": 186, "geo": {"l": -1.69, "t": -0.31, "w": 105.29, "h": 100}}, "bat_forest": {"key": "bat_forest", "name": "숲 박쥐", "files": ["bat_forest_f1_idle.webp", "bat_forest_f2_windup.webp", "bat_forest_f3_attack.webp"], "timing": [560, 200, 240], "cw": 199, "ch": 107, "ax": 121, "by": 104, "geo": {"l": -63.98, "t": 0.9, "w": 185.98, "h": 100}}, "wolf_gray": {"key": "wolf_gray", "name": "회색 늑대", "files": ["wolf_gray_f1_idle.webp", "wolf_gray_f2_windup.webp", "wolf_gray_f3_attack.webp"], "timing": [560, 200, 240], "cw": 199, "ch": 158, "ax": 103, "by": 155, "geo": {"l": -16.09, "t": -0.0, "w": 125.95, "h": 100}}, "forest_wisp": {"key": "forest_wisp", "name": "숲의 도깨비불", "files": ["forest_wisp_f1_idle.webp", "forest_wisp_f2_windup.webp", "forest_wisp_f3_attack.webp"], "timing": [560, 200, 240], "cw": 198, "ch": 109, "ax": 45, "by": 106, "geo": {"l": 7.82, "t": 0.85, "w": 181.65, "h": 100}}};
+    function v152MobFrameSrc(def, idx) {
+      try {
+        var INL = window.V152_INLINE;
+        if (INL && INL.mobs && INL.mobs[def.key] && INL.mobs[def.key][idx]) return INL.mobs[def.key][idx];
+      } catch (e0) {}
+      return 'assets/v152/' + def.key + '/' + def.files[idx];
+    }
+    if (typeof V150_ACTION3_MOB_MAP !== 'undefined' && V150_ACTION3_MOB_MAP) {
+      for (var mid in V152_M1) {
+        if (!Object.prototype.hasOwnProperty.call(V152_M1, mid)) continue;
+        if (V150_ACTION3_MOB_MAP[mid]) continue;
+        var md = V152_M1[mid];
+        V150_ACTION3_MOB_MAP[mid] = {
+          key: mid, name: md.name, v152: true,
+          frames: { idle: v152MobFrameSrc(md, 0), ready: v152MobFrameSrc(md, 1), attack: v152MobFrameSrc(md, 2) },
+          timing: { readyMs: md.timing[1], attackMs: md.timing[2] },
+          cw: md.cw, ch: md.ch, ax: md.ax, by: md.by, geo: md.geo
+        };
+        V152_GAME.m1Keys.push(mid);
+      }
+    }
+    if (typeof window.v150ActEnemyHtml === 'function') {
+      var _v152OrigActHtml = window.v150ActEnemyHtml;
+      var _v152ActHtmlWrap = function (e) {
+        var h = _v152OrigActHtml.apply(this, arguments);
+        try {
+          if (h && h.indexOf('v152-geo') < 0 && typeof v150ActKeyForEnemy === 'function') {
+            var key = v150ActKeyForEnemy(e);
+            var def = key ? V150_ACTION3_MOB_MAP[key] : null;
+            if (def && def.geo) {
+              var tail = 'style="--v152-l:' + def.geo.l + '%;--v152-t:' + def.geo.t + '%;--v152-w:' + def.geo.w + '%;--v152-h:' + def.geo.h + '%"';
+              h = h.replace('class="px-spr-wrap w100 v133-fv-wrap v149-mob-wrap v150-act-wrap"', 'class="px-spr-wrap w100 v133-fv-wrap v149-mob-wrap v150-act-wrap v152-geo" ' + tail);
+            }
+          }
+        } catch (e2) {}
+        return h;
+      };
+      window.v150ActEnemyHtml = _v152ActHtmlWrap;
+      try { if (window.V150Action3) window.V150Action3.htmlForEnemy = _v152ActHtmlWrap; } catch (e3) {}
+    }
+
+    // ── 3) slime_gold → 기존 treasure_slime(금화·보물 슬라임) 복구 (v149 노란 틴트 마법서 슬라임 덮어쓰기 해제) ──
+    try {
+      if (window.V149_MONSTER_SKIN && Object.prototype.hasOwnProperty.call(window.V149_MONSTER_SKIN, 'slime_gold')) {
+        delete window.V149_MONSTER_SKIN.slime_gold;
+        try { if (typeof V149_SKIN_BY_NAME !== 'undefined') V149_SKIN_BY_NAME = null; } catch (e4) {}
+        V152_GAME.restoredGold = true;
+      }
+    } catch (e5) {}
+
+    // ── 4) 다중 타격 피격 흔들림: 히트스톱 일시정지 목록 공유 + 재적용 가드 ──
+    window.v152HitstopPause = function (dur) {
+      try {
+        var st = document.getElementById('stage'); if (!st || typeof st.getAnimations !== 'function') return 0;
+        if (!window.__v152HS) window.__v152HS = { list: [], timer: null };
+        var HS = window.__v152HS;
+        var anims = []; try { anims = st.getAnimations({ subtree: true }) || []; } catch (e0) { anims = []; }
+        for (var i = 0; i < anims.length; i++) {
+          try { anims[i].pause(); } catch (e1) {}
+          if (HS.list.indexOf(anims[i]) < 0) HS.list.push(anims[i]);
+        }
+        if (HS.timer) { try { clearTimeout(HS.timer); } catch (e2) {} }
+        HS.timer = setTimeout(function () {
+          var list = HS.list; HS.list = []; HS.timer = null;
+          for (var j = 0; j < list.length; j++) { try { list[j].play(); } catch (e3) {} }
+        }, dur);
+        return anims.length;
+      } catch (e) { return 0; }
+    };
+    window.v152ArmHitReactGuard = function (uid) {
+      if (!uid) return;
+      var tries = 0;
+      setTimeout(function step() {
+        tries++;
+        try {
+          var TR = V144_TRACK; if (!TR) return;
+          var tr = TR[uid]; if (!tr) return;
+          var el = (typeof unitEl === 'function') ? unitEl(uid) : null; if (!el) return;
+          var w = el.querySelector('.sprite-wrap'); if (!w) return;
+          var anims = (typeof w.getAnimations === 'function') ? (w.getAnimations() || []) : [];
+          var hr = null;
+          for (var i = 0; i < anims.length; i++) { if (anims[i].animationName === 'v144-hit-react') { hr = anims[i]; break; } }
+          if (!hr) {
+            // DOM 재생성 등으로 애니메이션이 사라졌으면 다시 재생
+            try {
+              if (typeof v144Fx === 'function' && typeof v144ResetElapsed === 'function') {
+                var FX = v144Fx();
+                if (FX) {
+                  v144ResetElapsed(el);
+                  FX.playHitReact(el, { isCrit: !!(tr.opts && tr.opts.isCrit), speedScale: (typeof v144SpeedScale === 'function' ? v144SpeedScale() : 1), sourceEl: null });
+                  V152_GAME.hitGuards++;
+                }
+              }
+            } catch (e1) {}
+          } else if (hr.playState === 'paused') {
+            try { hr.play(); V152_GAME.hitGuards++; } catch (e2) {}
+          }
+        } catch (e) {}
+        if (tries < 8) setTimeout(step, 55);
+      }, 55);
+    };
+    if (typeof window.v144PlayHitReact === 'function') {
+      var _v152HR = window.v144PlayHitReact;
+      window.v144PlayHitReact = function (uid, opts) {
+        var r = _v152HR.apply(this, arguments);
+        try { if (r) window.v152ArmHitReactGuard(uid); } catch (e0) {}
+        return r;
+      };
+    }
+    window.V152_GAME = V152_GAME;
+  } catch (eV152) { try { console.warn('[v152] init error', eV152); } catch (e) {} }
+})();
+
 </script>
 <style id="v150-css">
 /* ===== ⚔️ v150 CSS — 3포즈 몹 액션 · 적 투사체/물줄기 · 상태 텍스트 · 모바일 카메라/HUD ===== */
@@ -54456,5 +54623,20 @@ html.v149-mob-on #stage.v129-bv.v133-fv-on .enemy-row .unit.enemy.v149-mob:not(.
 #stage .unit .sprite-wrap.v146-motion .v151-novice .v134-stage .v151-nv-f{animation:none !important;}
 </style>
 </body>
+
+<style id="v152-css">
+/* ===== ⚔️ v152 CSS — Batch M1 9종 3포즈 지오메트리 · 노비스 대검 9포즈(6~9프레임) ===== */
+#stage.v129-bv.v133-fv-on .enemy-row .unit.enemy.v133-fv .sprite-wrap .v133-fv-wrap.v150-act-wrap.v152-geo .v150-act-frame {
+  left: var(--v152-l, -4px) !important;
+  top: var(--v152-t, 0%) !important;
+  width: var(--v152-w, 163%) !important;
+  height: var(--v152-h, 100%) !important;
+  bottom: auto !important;
+}
+.v151-novice[data-v151-frame="6"] .v151-nv-f6,
+.v151-novice[data-v151-frame="7"] .v151-nv-f7,
+.v151-novice[data-v151-frame="8"] .v151-nv-f8,
+.v151-novice[data-v151-frame="9"] .v151-nv-f9 { opacity: 1; visibility: visible; }
+</style>
 </body>
 </html>
