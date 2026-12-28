@@ -53986,7 +53986,7 @@ function v150StatusFloatY(uid, p) {
       var sp = el && el.querySelector ? (el.querySelector('.sprite-wrap') || el) : el;
       if (sp && st && sp.getBoundingClientRect && st.getBoundingClientRect) {
         var r = sp.getBoundingClientRect(), sr = st.getBoundingClientRect();
-        if (r.height > 0 && sr.height > 0) return Math.max(4, r.top - sr.top - 3);
+        if (r.height > 0 && sr.height > 0) return Math.max(4, r.top - sr.top - 14); // 머리 위 14px — 카메라 줌/호흡 흔들림이 있어도 이름·HP바를 절대 덮지 않음
       }
     }
   } catch (e) {}
