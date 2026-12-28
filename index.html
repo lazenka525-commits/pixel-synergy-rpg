@@ -9299,11 +9299,11 @@ const HEROES = [
   },
   {
     id: 'kai', name: '카이', role: '암살 · 치명타', job: 'rogue', color: '#b388ff', shade: '#6f48b8', hair: '#1d1e33',
-    hp: 94, atk: 27, spd: 17, desc: '가장 빠른 턴과 독·치명타로 핵심 적을 자르는 어쌔신',
+    hp: 110, atk: 27, spd: 17, desc: '가장 빠른 턴과 독·치명타로 핵심 적을 자르는 어쌔신',
     skills: [
       { id: 'basic', name: '독단검', tag: '단일·어둠', elem: 'dark', sub: '단일 105% + 어둠 출혈 1', cd: 0, type: 'single', mult: 1.05, bleed: 1 },
       { id: 'stealth', name: '그림자 숨기', tag: '은신·치명', elem: 'dark', sub: '은신(2턴) + 다음 치명타 확정', cd: 2, cdMax: 2, buffScope: 'self', type: 'self', stealth: 2 },
-      { id: 'assassinate', name: '급소 일격', tag: '암살폭딜·후열급습', elem: 'slash', ignoreFrontline: true, sub: '전열을 넘어 후열 보스 직접 타격! 단일 175% (치명타율 +35%)', cd: 3, type: 'single', mult: 1.75, critBonus: 0.35 }
+      { id: 'assassinate', name: '급소 일격', tag: '암살폭딜·후열급습', elem: 'slash', ignoreFrontline: true, sub: '전열을 넘어 후열 보스 직접 타격! 단일 200% (치명타율 +35%)', cd: 2, type: 'single', mult: 2.0, critBonus: 0.35 }
     ]
   },
   {
@@ -9375,7 +9375,7 @@ const HEROES = [
     skills: [
       { id: 'basic', name: '바람 화살', tag: '단일·원거리', elem: 'slash', ranged: true, sub: '단일 105% 원거리 참격 (전열 무시)', cd: 0, type: 'single', mult: 1.05 },
       { id: 'arrow_rain', name: '화살비', tag: '전체·광역', elem: 'slash', ranged: true, sub: '적 전체 88% 원거리 참격', cd: 2, type: 'enemy_all', mult: 0.88 },
-      { id: 'gale_shot', name: '질풍 관통사격', tag: '가로줄 관통', elem: 'slash', ranged: true, sub: '가로줄 관통! 같은 줄 3칸 180% + 치명타율 +25%', cd: 3, type: 'single', mult: 1.8, critBonus: 0.25 }
+      { id: 'gale_shot', name: '질풍 관통사격', tag: '가로줄 관통', elem: 'slash', ranged: true, sub: '가로줄 관통! 같은 줄 3칸 140% + 치명타율 +25%', cd: 3, type: 'single', mult: 1.4, critBonus: 0.25 }
     ]
   },
   {
@@ -9561,7 +9561,7 @@ const RANDOM_SKILL_POOL = [
   { id: 'blessing_of_light', name: '빛의 축원', tag: '전체 회복', elem: 'heal', jobs: ['priest'], sub: '아군 전체 HP +24 & 공격↑ 1턴', cd: 3, cdMax: 3, buffScope: 'all_ally', type: 'ally_all', heal: 24, atkBuff: 1 },
   { id: 'sanctuary_pillar', name: '성역의 기둥', tag: '십자 보호막', elem: 'shield', jobs: ['priest'], sub: '십자 5칸 보호막 +18', cd: 2, cdMax: 2, buffScope: 'cross', type: 'ally_all', shield: 18 },
   // 궁수 확장
-  { id: 'piercing_volley', name: '관통 화살 세례', tag: '다단 폭격·방어 무시', elem: 'slash', jobs: ['archer'], ranged: true, range: 'row_pierce', sub: '가로줄 3칸 60%×4연타 폭격 · 방어 무시', cd: 3, cdMax: 3, type: 'single', mult: 0.6, hits: 4, ignoreDef: true },
+  { id: 'piercing_volley', name: '관통 화살 세례', tag: '다단 폭격·방어 무시', elem: 'slash', jobs: ['archer'], ranged: true, range: 'row_pierce', sub: '가로줄 3칸 60%×3연타 폭격 · 방어 무시', cd: 3, cdMax: 3, type: 'single', mult: 0.6, hits: 3, ignoreDef: true },
   { id: 'hawk_shot', name: '매의 급소 사격', tag: '원거리 저격', elem: 'slash', jobs: ['archer'], ranged: true, sub: '원거리 150% + 치명 +25%', cd: 2, cdMax: 2, type: 'single', mult: 1.5, critBonus: 0.25 },
   { id: 'arrow_storm', name: '화살 폭풍', tag: '전체 원거리', elem: 'slash', jobs: ['archer'], ranged: true, range: 'aoe', sub: '전체 95% 원거리 참격', cd: 3, cdMax: 3, type: 'enemy_all', mult: 0.95 },
   // 권사 확장
@@ -16070,7 +16070,7 @@ const MONSTERS = {
   swamp_treant: { name: '썩은 나무정령', art: 'treant', kind: 'treant', roleLine: 'front', role: 'tank', gim: 'taunt', color: '#4e8c5a', spd: 8, weak: ['fire', 'holy'], hpMult: 1.36, atkMult: 0.9, shieldAdd: 1, tag: 'poison', sk: { name: '썩은 가지', range: 'melee', mult: 0.95 }, sp: { name: '독기 휩쓸기', range: 'col_aoe', mult: 0.58, every: 3, tauntTurns: 1, selfShield: 3 }, desc: '늪지 독기에 물든 나무정령.' },
   swamp_croc: { name: '늪지 악어', art: 'swamp_croc_hq', kind: 'kraken', roleLine: 'front', role: 'melee', gim: 'lifesteal', color: '#4e9c6a', spd: 11, weak: ['ice', 'bolt'], hpMult: 1.16, atkMult: 1.08, shieldAdd: 0, tag: 'poison', sk: { name: '악어 이빨', range: 'melee', mult: 1.05 }, sp: { name: '늪 돌파', range: 'row_pierce', mult: 0.72, every: 3, lifesteal: 0.2 }, desc: '안개 늪지에서 가로줄을 물고 늘어지는 28_SwampCroc 전열 딜러.' },
   swamp_slime: { name: '맹독 슬라임', art: 'slime', kind: 'slime', roleLine: 'mid', role: 'melee', gim: 'enrage', color: '#a8e05f', spd: 10, weak: ['ice', 'holy'], hpMult: 1.0, atkMult: 1.0, shieldAdd: 0, tag: 'poison', enrageMax: 2, enragePct: 0.08, sk: { name: '맹독 박치기', range: 'melee', mult: 1.0 }, sp: { name: '독액 살포', range: 'col_aoe', mult: 0.58, every: 3 }, desc: '맹독을 품은 슬라임.' },
-  swamp_toad: { name: '맹독 두꺼비', art: 'venom_toad', kind: 'kraken', roleLine: 'front', role: 'tank', gim: 'detonate', color: '#8ad85a', spd: 10, weak: ['ice', 'bolt'], hpMult: 1.34, atkMult: 0.96, shieldAdd: 1, tag: 'poison', sk: { name: '독니 물기', range: 'melee', mult: 0.98 }, sp: { name: '맹독 혀 휩쓸기', range: 'col_aoe', mult: 0.58, every: 3, poison: 2, detonatePoison: 12 }, desc: '독주머니를 부풀린 늪지의 전열 탱커 두꺼비. 맹독 혀로 전열 3칸을 쓸어버린다.' },
+  swamp_toad: { name: '맹독 두꺼비', art: 'venom_toad', kind: 'kraken', roleLine: 'front', role: 'tank', gim: 'detonate', color: '#8ad85a', spd: 10, weak: ['ice', 'bolt'], hpMult: 1.34, atkMult: 0.96, shieldAdd: 1, tag: 'poison', sk: { name: '독니 물기', range: 'melee', mult: 0.98 }, sp: { name: '맹독 혀 휩쓸기', range: 'col_aoe', mult: 0.58, every: 3, poison: 2, detonatePoison: 6 }, desc: '독주머니를 부풀린 늪지의 전열 탱커 두꺼비. 맹독 혀로 전열 3칸을 쓸어버린다.' },
   swamp_kraken: { name: '늪지 독니', art: 'kraken', kind: 'kraken', roleLine: 'mid', role: 'melee', gim: 'deathBomb', color: '#48c06a', spd: 11, weak: ['ice', 'holy'], hpMult: 1.16, atkMult: 1.08, shieldAdd: 1, tag: 'poison', deathBomb: 0.55, sk: { name: '독 촉수', range: 'melee', mult: 1.05 }, sp: { name: '촉수 폭풍', range: 'aoe', mult: 0.5, every: 4 }, desc: '독 촉수를 휘둘러 전체를 후려치는 늪지 괴물.' },
   swamp_bat: { name: '늪지 박쥐', art: 'bat', kind: 'bat', roleLine: 'back', role: 'ranged', gim: 'pierce', color: '#48e5a8', spd: 15, weak: ['fire', 'slash', 'ice'], hpMult: 0.82, atkMult: 1.02, shieldAdd: 0, sk: { name: '늪 음파', range: 'ranged', mult: 0.98 }, sp: { name: '음파 관통', range: 'row_pierce', mult: 0.66, every: 4 }, desc: '늪지 안개 속을 나는 박쥐.' },
   plague_doctor: { name: '역병 의사', art: 'plague_doctor', kind: 'goblin', roleLine: 'back', role: 'support', gim: 'weaken', color: '#7fcf6a', spd: 14, weak: ['holy', 'fire'], hpMult: 0.86, atkMult: 0.98, shieldAdd: 0, tag: 'poison', sk: { name: '역병 구체', range: 'ranged', mult: 0.95 }, sp: { name: '역병 살포', range: 'row_pierce', mult: 0.68, every: 3, poison: 2, weaken: 2, defDown: 1 }, desc: '후열에서 역병을 살포해 가로줄을 오염시키는 의사.' },
@@ -39011,7 +39011,7 @@ function v106SkillScore(sk) {
   if (!sk) return -1;
   let sc = (Number(sk.mult) || 0) * Math.max(1, Number(sk.hits) || 1);
   if (sk.type === 'enemy_all') sc *= 1.15;
-  if (sk.type === 'ally_all') sc = ((Number(sk.heal) || 0) + (Number(sk.healMaxPct) || 0) * 40 + (Number(sk.shield) || 0)) * 0.05 + 0.6;
+  if (sk.type === 'ally_all') sc = ((Number(sk.heal) || 0) + (Number(sk.healMaxPct) || 0) * 40 + (Number(sk.shield) || 0)) * 0.03 + 0.45;
   if (sk.type === 'self' || sk.type === 'summon') sc = 0.5;
   if (sk.stunChance) sc += 0.08;
   return sc;
@@ -47110,6 +47110,7 @@ function v135HeroSpec(a, opts) {
     flip: (opts && opts.preview) ? false : v134AllyFlipOf(a), v134Back: V134_BACK_BY_TIER[tier] || null, v134Head: V134_HEAD_BY_JOB[job] || null };
 }
 function v135HeroHtml(a, opts) {
+  try { if (typeof v151NoviceHtml === 'function') { var _v151h = v151NoviceHtml(a, opts); if (_v151h) return _v151h; } } catch (e151h) {} // 🗡️ v151: 노비스 완성형 무기 액션 프레임 (v135/v148 스티커 레이어 대체)
   const sp = v135HeroSpec(a, opts);
   const g = sp.gender;
   const fxUid = (a && a.uid) ? a.uid : (sp.job + '_' + g);
@@ -54058,6 +54059,308 @@ try {
   }
 } catch (eExp) {}
 
+
+// ===== 🗡️ v151: 노비스 무기 9종 완성형 액션 스프라이트 시스템 (work/v151_work) =====
+//  · 노비스가 EQUIP_POOL 21종 무기 중 하나를 장착하면(또는 맨손이면 gauntlet) v135/v148 분리형
+//    스티커 레이어(.v135-base8·.v134-weapon) 대신 완성형 4·5포즈 스프라이트(assets/v151/novice_{key}/)로 렌더.
+//  · action_meta.json 의 canvas_w/h · anchor_x · baseline_y 로 발 기준선(93.48%)·몸 중심축(50%)을 고정해
+//    캔버스/무기별 중심축·기준선 흔들림 0. 캐릭터 키는 F1 불투명 높이 기준 84%(v135 base8 과 동일)로 정규화.
+//  · 공격: idle(f1) → windup(f2) → attack(f3) → [skill_sp(f4) → hit(f5)] → idle(f1)
+//    타이밍은 action_meta 의 프레임 dwell(ms) 비율을 v146 6단계 타임라인(700ms × v146Tempo)에 맞춰 압축 →
+//    돌진·히트스톱·v147 화살/마탄 투사체·VFX 레이어와 같은 시계로 움직인다.
+//  · 에셋: window.V151_NOVICE_INLINE(base64, 미니앱 80파일 한도 대응) 이 있으면 data URI,
+//          없으면(gh_pages 빌드가 인라인 블록 제거) 상대경로 assets/v151/novice_{key}/*.webp 로드.
+//  · 비상 토글: window.V151_NOVICE_ACTION = false → 기존 v135 분리형 노비스 아바타로 즉시 롤백.
+var V151_ON = true;
+var V151_GAME = { version: '151.0.0', on: true, plays: 0, byWeapon: {}, last: null, afterRenderRestores: 0, errors: [], assetsMode: '' };
+try { if (typeof window !== 'undefined') window.V151_GAME = V151_GAME; } catch (eV151g) {}
+
+var V151_NOVICE_ACTION_MAP = {"daggers":{"label":"쌍단검","frames":["novice_daggers_f1_idle.webp","novice_daggers_f2_windup.webp","novice_daggers_f3_attack.webp"],"poses":["idle","windup","attack"],"t":[520,200,260],"cw":200,"ch":186,"ax":79,"by":183,"wk":0.9731},"bow":{"label":"활","frames":["novice_bow_f1_idle.webp","novice_bow_f2_windup.webp","novice_bow_f3_attack.webp","novice_bow_f4_hit.webp"],"poses":["idle","windup","attack","hit"],"t":[520,220,200,280],"cw":190,"ch":200,"ax":82,"by":197,"wk":0.855},"staff":{"label":"지팡이","frames":["novice_staff_f1_idle.webp","novice_staff_f2_windup.webp","novice_staff_f3_attack.webp","novice_staff_f4_hit.webp"],"poses":["idle","windup","attack","hit"],"t":[520,220,200,280],"cw":142,"ch":200,"ax":50,"by":197,"wk":0.795},"grimoire":{"label":"마도서","frames":["novice_grimoire_f1_idle.webp","novice_grimoire_f2_windup.webp","novice_grimoire_f3_attack.webp","novice_grimoire_f4_hit.webp"],"poses":["idle","windup","attack","hit"],"t":[520,220,200,280],"cw":149,"ch":200,"ax":52,"by":197,"wk":0.975},"greatsword":{"label":"대검","frames":["novice_greatsword_f1_idle.webp","novice_greatsword_f2_windup.webp","novice_greatsword_f3_attack.webp","novice_greatsword_f4_skill_sp.webp","novice_greatsword_f5_hit.webp"],"poses":["idle","windup","attack","skill_sp","hit"],"t":[520,200,140,240,220],"cw":167,"ch":200,"ax":70,"by":197,"wk":0.79},"axe":{"label":"전투 도끼","frames":["novice_axe_f1_idle.webp","novice_axe_f2_windup.webp","novice_axe_f3_attack.webp","novice_axe_f4_skill_sp.webp","novice_axe_f5_hit.webp"],"poses":["idle","windup","attack","skill_sp","hit"],"t":[520,200,140,240,220],"cw":184,"ch":200,"ax":76,"by":197,"wk":0.82},"spear":{"label":"창","frames":["novice_spear_f1_idle.webp","novice_spear_f2_windup.webp","novice_spear_f3_attack.webp","novice_spear_f4_skill_sp.webp","novice_spear_f5_hit.webp"],"poses":["idle","windup","attack","skill_sp","hit"],"t":[520,200,140,240,220],"cw":199,"ch":164,"ax":64,"by":161,"wk":0.8902},"sword_shield":{"label":"한손검+방패","frames":["novice_sword_shield_f1_idle.webp","novice_sword_shield_f2_windup.webp","novice_sword_shield_f3_attack.webp","novice_sword_shield_f4_skill_sp.webp","novice_sword_shield_f5_hit.webp"],"poses":["idle","windup","attack","skill_sp","hit"],"t":[520,200,140,240,220],"cw":199,"ch":190,"ax":69,"by":187,"wk":0.9737},"gauntlet":{"label":"권갑","frames":["novice_gauntlet_f1_idle.webp","novice_gauntlet_f2_windup.webp","novice_gauntlet_f3_attack.webp","novice_gauntlet_f4_skill_sp.webp","novice_gauntlet_f5_hit.webp"],"poses":["idle","windup","attack","skill_sp","hit"],"t":[520,200,140,240,220],"cw":163,"ch":200,"ax":56,"by":197,"wk":0.975}};
+
+// 실제 게임 EQUIP_POOL 무기 21종 전수 매핑 (index.html weapon tpl.id → v151 액션 키)
+//  · 맨손(무기 없음) → gauntlet
+//  · 도끼·창·권갑 전용 무기는 아직 EQUIP_POOL 에 없음 → 이름 기반 폴백(v151KeyForTpl)으로 도달
+var V151_WEAPON_TPL_TO_KEY = {
+  swift_dagger: 'daggers', shadow_fang: 'daggers', crimson_daggers: 'daggers',
+  hunting_bow: 'bow', windpiercer_bow: 'bow', heaven_judgement_bow: 'bow', tempest_longbow: 'bow',
+  oak_staff: 'staff', moonlit_staff: 'staff', clockwork_rod: 'staff', storm_orb_staff: 'staff', astral_staff: 'staff', steam_railgun: 'staff',
+  void_grimoire: 'grimoire',
+  flame_greatsword: 'greatsword', abyss_ruin_sword: 'greatsword', demon_king_greatsword: 'greatsword', dragonslayer_greatsword: 'greatsword',
+  seraph_mace: 'axe',
+  iron_longsword: 'sword_shield', silver_warblade: 'sword_shield'
+};
+// v151 액션 키 → v146 공격 패턴 직업(27패턴·아크·돌진 벡터·v147 투사체 분류)
+var V151_KEY_TO_V146_JOB = { daggers: 'rogue', bow: 'archer', staff: 'mage', grimoire: 'summoner', greatsword: 'warrior', axe: 'warrior', spear: 'knight', sword_shield: 'knight', gauntlet: 'monk' };
+// v151 액션 키 → 기존 v134 무기 attr(호환용: v144 폴백 분류 등)
+var V151_KEY_TO_V134_WEAPON = { daggers: 'daggers', bow: 'bow', staff: 'staff', grimoire: 'book', greatsword: 'axe', axe: 'axe', spear: 'sword', sword_shield: 'sword', gauntlet: 'knuckle' };
+var V151_WP_POS = {};
+var V151_STATE = {}; // uid → { key, idx, active, t0, total, timers[] }
+
+function v151Num(v, fb) { var n = Number(v); return (isFinite(n) && v !== null && v !== '' && typeof v !== 'boolean') ? n : fb; }
+function v151Round2(v) { return Math.round(v * 100) / 100; }
+
+// 캔버스 배치(% of .v134-hero box): anchor_x → 50% · baseline_y → 93.48% · 캐릭터 키 84%
+function v151PosOf(key) {
+  if (V151_WP_POS[key]) return V151_WP_POS[key];
+  var d = V151_NOVICE_ACTION_MAP[key]; if (!d) return null;
+  var H = 84 / (d.wk || 0.9);            // 캔버스 높이 %
+  var Wp = H * d.cw / d.ch;              // 캔버스 폭 %
+  var left = 50 - (d.ax / d.cw) * Wp;    // 몸 중심(anchor_x) → 50%
+  var top = 93.48 - (d.by / d.ch) * H;   // 발바닥(baseline_y) → 93.48%
+  V151_WP_POS[key] = { left: v151Round2(left), top: v151Round2(top), w: v151Round2(Wp), h: v151Round2(H) };
+  return V151_WP_POS[key];
+}
+function v151FrameFile(key, i) { var d = V151_NOVICE_ACTION_MAP[key]; return d ? ('assets/v151/novice_' + key + '/' + d.frames[i - 1]) : ''; }
+function v151FrameSrc(key, i) {
+  try {
+    var INL = (typeof window !== 'undefined') ? window.V151_NOVICE_INLINE : null;
+    if (INL && INL[key] && INL[key][i - 1]) return INL[key][i - 1];
+  } catch (e0) {}
+  return v151FrameFile(key, i);
+}
+function v151AssetMode() {
+  try { return (typeof window !== 'undefined' && window.V151_NOVICE_INLINE && window.V151_NOVICE_INLINE.daggers) ? 'inline' : 'relative'; } catch (e) { return 'relative'; }
+}
+// 무기 tpl → v151 키 (id 우선, 없으면 이름·id 키워드 폴백). 무기 없음 → gauntlet
+function v151KeyForTpl(tpl) {
+  if (!tpl) return 'gauntlet';
+  var id = String(tpl.id || '');
+  if (V151_WEAPON_TPL_TO_KEY[id]) return V151_WEAPON_TPL_TO_KEY[id];
+  var nm = String(tpl.name || '') + ' ' + id;
+  if (/도끼|액스|axe/i.test(nm)) return 'axe';
+  if (/스피어|랜스|할버드|창|spear|lance/i.test(nm)) return 'spear';
+  if (/권갑|너클|무투|장갑|knuckle|gauntlet/i.test(nm)) return 'gauntlet';
+  if (/마도서|그리모어|마법서|고서|grimoire|tome/i.test(nm)) return 'grimoire';
+  if (/석궁|활|궁|보우|bow/i.test(nm)) return 'bow';
+  if (/단검|쌍검|송곳니|클로|카타르|dagger/i.test(nm)) return 'daggers';
+  if (/대검|대도|파멸|용살|마왕|greatsword|halberd/i.test(nm)) return 'greatsword';
+  if (/지팡이|나뭇가지|오브|마도봉|스태프|별빛|성운|레일건|총|staff|wand|rod/i.test(nm)) return 'staff';
+  return 'sword_shield';
+}
+function v151NoviceKeyFor(a) {
+  try {
+    if (!a) return null;
+    if (typeof v131IsNoviceAlly === 'function' && !v131IsNoviceAlly(a)) return null;
+    var inst = (typeof v134AllyInst === 'function') ? v134AllyInst(a) : null;
+    var tpl = null;
+    try { if (inst && typeof v132NoviceEquippedWeaponTpl === 'function') tpl = v132NoviceEquippedWeaponTpl(inst); } catch (e0) {}
+    return v151KeyForTpl(tpl);
+  } catch (e) { return null; }
+}
+function v151FrameOfUid(uid, key) {
+  var st = uid ? V151_STATE[uid] : null;
+  if (st && st.active && st.key === key && st.idx) return st.idx;
+  return 1;
+}
+function v151ClearTimers(st) {
+  if (!st || !st.timers) return;
+  for (var i = 0; i < st.timers.length; i++) { try { clearTimeout(st.timers[i]); } catch (e) {} }
+  st.timers = [];
+}
+function v151SetFrame(uid, idx, key) {
+  var st = V151_STATE[uid] || (V151_STATE[uid] = { key: key || null, idx: 1, active: false, timers: [] });
+  if (key) st.key = key;
+  st.idx = idx;
+  try {
+    var el = (typeof unitEl === 'function') ? unitEl(uid) : null;
+    var host = el && el.querySelector ? el.querySelector('.v151-novice') : null;
+    if (host && host.getAttribute('data-v151-frame') !== String(idx)) {
+      host.setAttribute('data-v151-frame', String(idx));
+      V151_GAME.frameSets = (V151_GAME.frameSets || 0) + 1;
+      try { var w = el.querySelector('.sprite-wrap'); if (w && typeof v138SyncUnitShadow === 'function') v138SyncUnitShadow(w); } catch (e0) {}
+    }
+  } catch (e) {}
+}
+function v151FrameAtElapsed(key, elapsed, total) {
+  var def = V151_NOVICE_ACTION_MAP[key]; if (!def) return 1;
+  var n = def.frames.length, i, sum = 0;
+  for (i = 1; i < n; i++) sum += (def.t[i] || 0);
+  if (!(sum > 0)) return 1;
+  if (elapsed >= total) return 1;
+  var acc = 0;
+  for (var f = 2; f <= n; f++) {
+    var a0 = acc / sum * total; acc += (def.t[f - 1] || 0);
+    var a1 = acc / sum * total;
+    if (elapsed >= a0 && elapsed < a1) return f;
+  }
+  return n;
+}
+function v151PlayAttack(uid, key) {
+  try {
+    if (V151_ON === false || !uid || !key) return false;
+    var def = V151_NOVICE_ACTION_MAP[key]; if (!def) return false;
+    var n = def.frames.length; if (n < 2) return false;
+    var old = V151_STATE[uid]; if (old) v151ClearTimers(old);
+    var tempo = 1; try { tempo = (typeof v146Tempo === 'function') ? v146Tempo() : 1; } catch (e0) {}
+    tempo = Math.max(0.2, Math.min(3, v151Num(tempo, 1)));
+    var total = Math.round((typeof V146_TOTAL_MS === 'number' ? V146_TOTAL_MS : 700) * tempo);
+    var sum = 0, i; for (i = 1; i < n; i++) sum += (def.t[i] || 0);
+    if (!(sum > 0)) sum = 1;
+    var st = V151_STATE[uid] || (V151_STATE[uid] = { timers: [] });
+    st.key = key; st.active = true; st.t0 = Date.now(); st.total = total; st.timers = st.timers || [];
+    var acc = 0;
+    for (var f = 2; f <= n; f++) {
+      var atMs = Math.round(acc / sum * total);
+      (function (fi, atMs2) {
+        st.timers.push(setTimeout(function () { if (V151_STATE[uid] === st && st.active) v151SetFrame(uid, fi, key); }, atMs2));
+      })(f, atMs);
+      acc += (def.t[f - 1] || 0);
+    }
+    st.timers.push(setTimeout(function () {
+      if (V151_STATE[uid] !== st) return;
+      st.active = false; st.idx = 1; v151SetFrame(uid, 1, key);
+    }, total + 10));
+    v151SetFrame(uid, 2, key);
+    V151_GAME.plays++; V151_GAME.byWeapon[key] = (V151_GAME.byWeapon[key] || 0) + 1;
+    V151_GAME.last = { uid: uid, key: key, tempo: tempo, total: total, timings: def.t.slice(), at: Date.now() };
+    return true;
+  } catch (e) { V151_GAME.errors.push('play:' + (e && e.message)); return false; }
+}
+
+// 노비스 완성형 액션 HTML — v135HeroHtml 최상단 훅에서 호출. 노비스 아니면 '' 반환.
+function v151NoviceHtml(a, opts) {
+  try {
+    if (V151_ON === false || !a) return '';
+    var key = v151NoviceKeyFor(a); if (!key) return '';
+    var def = V151_NOVICE_ACTION_MAP[key]; if (!def) return '';
+    var pos = v151PosOf(key); if (!pos) return '';
+    var g = (typeof v132BvNoviceGender === 'function' && v132BvNoviceGender(a) === 'f') ? 'f' : 'm';
+    var fxUid = (a.uid) ? a.uid : ('novice_' + g);
+    var fxCls = (typeof v128FacingClassOf === 'function') ? v128FacingClassOf(fxUid) : '';
+    var idleStyle = (typeof v128FacingIdleStyle === 'function') ? v128FacingIdleStyle(fxUid) : '';
+    var flip = (opts && opts.preview) ? false : ((typeof v134AllyFlipOf === 'function') ? v134AllyFlipOf(a) : false);
+    var uid = a.uid || '';
+    var cur = v151FrameOfUid(uid, key);
+    var box = 'left:' + pos.left + '%;top:' + pos.top + '%;width:' + pos.w + '%;height:' + pos.h + '%;';
+    var frames = [];
+    for (var i = 1; i <= def.frames.length; i++) {
+      frames.push('<i class="v151-nv-f v151-nv-f' + i + '" style="' + box + "background-image:url('" + v151FrameSrc(key, i) + "')\"></i>");
+    }
+    var jobAttr = V151_KEY_TO_V146_JOB[key] || 'knight';
+    var wAttr = V151_KEY_TO_V134_WEAPON[key] || '';
+    return '<span class="px-spr-wrap w100 v117pd-wrap v134-hero v134-g-' + g + (flip ? ' v134-flip' : '') + ' v135-bonus v151-novice' + fxCls + '" style="' + idleStyle + '" data-v134-hero="1" data-v134-job="novice" data-v134-g="' + g + '" data-v134-tier="t0" data-v134-weapon="' + wAttr + '" data-v151-weapon="' + key + '" data-v151-job="' + jobAttr + '" data-v151-frame="' + cur + '">' +
+      '<span class="v134-mirror"><span class="v134-stage">' + frames.join('') + '</span></span></span>';
+  } catch (e) { V151_GAME.errors.push('html:' + (e && e.message)); return ''; }
+}
+
+// renderBattle 로 DOM 이 교체돼도 진행 중 프레임 시퀀스를 elapsed 로 이어 복원
+function v151AfterRender() {
+  try {
+    if (V151_ON === false) return 0;
+    var n = 0, now = Date.now();
+    for (var uid in V151_STATE) {
+      var st = V151_STATE[uid]; if (!st) continue;
+      if (!st.active) {
+        if (!st.t0 || now - st.t0 > 5000) { delete V151_STATE[uid]; }
+        continue;
+      }
+      var elapsed = now - st.t0;
+      if (elapsed > st.total + 400) { st.active = false; st.idx = 1; elapsed = st.total; }
+      var idx = st.active ? v151FrameAtElapsed(st.key, elapsed, st.total) : 1;
+      st.idx = idx;
+      var el = (typeof unitEl === 'function') ? unitEl(uid) : null;
+      var host = el && el.querySelector ? el.querySelector('.v151-novice') : null;
+      if (!host) continue;
+      if (host.getAttribute('data-v151-frame') !== String(idx)) {
+        host.setAttribute('data-v151-frame', String(idx));
+        try { var w = el.querySelector('.sprite-wrap'); if (w && typeof v138SyncUnitShadow === 'function') v138SyncUnitShadow(w); } catch (e0) {}
+      }
+      n++;
+    }
+    if (n) V151_GAME.afterRenderRestores += n;
+    return n;
+  } catch (e) { return 0; }
+}
+
+// ── 훅 1) playUnitAnim('attack') — 아군 노비스가 공격을 시작하면 프레임 시퀀스 재생
+(function () {
+  try {
+    if (typeof playUnitAnim !== 'function' || playUnitAnim.__v151Wrapped) return;
+    var orig = playUnitAnim;
+    var wrapped = function (uid, anim, durMs) {
+      var r = orig.apply(this, arguments);
+      try {
+        if (V151_ON !== false && anim === 'attack') {
+          var el = (typeof unitEl === 'function') ? unitEl(uid) : null;
+          var host = el && el.querySelector ? el.querySelector('.v151-novice') : null;
+          if (host) v151PlayAttack(uid, host.getAttribute('data-v151-weapon'));
+        }
+      } catch (e1) { V151_GAME.errors.push('hookPlay:' + (e1 && e1.message)); }
+      return r;
+    };
+    wrapped.__v151Wrapped = true;
+    playUnitAnim = wrapped;
+  } catch (e) {}
+})();
+// ── 훅 2) renderBattle 후 프레임 복원
+(function () {
+  try {
+    if (typeof renderBattle !== 'function' || renderBattle.__v151Wrapped) return;
+    var orig = renderBattle;
+    var wrapped = function () {
+      var r = orig.apply(this, arguments);
+      try { v151AfterRender(); } catch (e1) {}
+      return r;
+    };
+    wrapped.__v151Wrapped = true;
+    renderBattle = wrapped;
+  } catch (e) {}
+})();
+// ── 훅 3) v146JobOf — 노비스는 v151 액션 키에 맞는 v146 패턴 직업을 쓴다
+(function () {
+  try {
+    if (typeof v146JobOf !== 'function' || v146JobOf.__v151Wrapped) return;
+    var orig = v146JobOf;
+    var wrapped = function (uid, el, u) {
+      try {
+        var host = el && el.querySelector ? el.querySelector('.v151-novice') : null;
+        if (host) { var j = host.getAttribute('data-v151-job'); if (j && typeof V146_JOBS !== 'undefined' && V146_JOBS.indexOf(j) >= 0) return j; }
+      } catch (e0) {}
+      return orig.apply(this, arguments);
+    };
+    wrapped.__v151Wrapped = true;
+    v146JobOf = wrapped;
+  } catch (e) {}
+})();
+// ── 훅 4) v138 2겹 그림자 — v151 노비스는 '현재 보이는 프레임' 1장만 실루엣 소스로
+(function () {
+  try {
+    if (typeof v138ShadowLayerEls !== 'function' || v138ShadowLayerEls.__v151Wrapped) return;
+    var orig = v138ShadowLayerEls;
+    var wrapped = function (host) {
+      try {
+        if (host && host.classList && host.classList.contains('v151-novice')) {
+          var f = host.querySelector('.v151-nv-f' + (host.getAttribute('data-v151-frame') || '1'));
+          return f ? [f] : [];
+        }
+      } catch (e0) {}
+      return orig.apply(this, arguments);
+    };
+    wrapped.__v151Wrapped = true;
+    v138ShadowLayerEls = wrapped;
+  } catch (e) {}
+})();
+
+try { V151_GAME.assetsMode = v151AssetMode(); } catch (e0) {}
+try {
+  if (typeof window !== 'undefined') {
+    window.V151NoviceAction = {
+      version: '151.0.0', MAP: V151_NOVICE_ACTION_MAP, TPL_MAP: V151_WEAPON_TPL_TO_KEY, KEY_TO_V146_JOB: V151_KEY_TO_V146_JOB,
+      isOn: function () { return V151_ON !== false; }, assetMode: v151AssetMode,
+      keyForTpl: v151KeyForTpl, keyForAlly: v151NoviceKeyFor, htmlForAlly: v151NoviceHtml,
+      posOf: v151PosOf, frameSrc: v151FrameSrc, frameFile: v151FrameFile,
+      playAttack: v151PlayAttack, setFrame: v151SetFrame, afterRender: v151AfterRender,
+      stateOf: function (uid) { var s = V151_STATE[uid]; return s ? { key: s.key, idx: s.idx, active: !!s.active, t0: s.t0, total: s.total } : null; },
+      getState: function () { return V151_GAME; }
+    };
+    Object.defineProperty(window, 'V151_NOVICE_ACTION', {
+      configurable: true, enumerable: true,
+      get: function () { return V151_ON; },
+      set: function (v) { V151_ON = (v !== false); V151_GAME.on = V151_ON; if (!V151_ON) { for (var k in V151_STATE) v151ClearTimers(V151_STATE[k]); V151_STATE = {}; } }
+    });
+  }
+} catch (eExp) {}
+
 </script>
 <style id="v150-css">
 /* ===== ⚔️ v150 CSS — 3포즈 몹 액션 · 적 투사체/물줄기 · 상태 텍스트 · 모바일 카메라/HUD ===== */
@@ -54138,6 +54441,19 @@ html.v149-mob-on #stage.v129-bv.v133-fv-on .enemy-row .unit.enemy.v149-mob:not(.
   .acting-label { flex: 1 1 100%; overflow: visible; text-overflow: clip; font-size: 11px; line-height: 1.15; }
   .boost-panel { flex: 1 1 100%; justify-content: space-between; }
 }
+</style>
+<style id="v151-css">
+/* ===== 🗡️ v151 CSS — 노비스 무기 9종 완성형 액션 스프라이트 ===== */
+/* 각 프레임 i.v151-nv-f 는 .v134-stage 직속 자식(v138 2겹 그림자 소스 .v134-stage > i 호환).
+   배치(% left/top/width/height)는 action_meta canvas·anchor_x·baseline_y 로 JS(v151PosOf)가 계산해 인라인 지정. */
+.v151-novice .v151-nv-f{position:absolute;display:block;z-index:2;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%;background-position:50% 50%;opacity:0;visibility:hidden;image-rendering:pixelated;-webkit-user-drag:none;}
+.v151-novice[data-v151-frame="1"] .v151-nv-f1,
+.v151-novice[data-v151-frame="2"] .v151-nv-f2,
+.v151-novice[data-v151-frame="3"] .v151-nv-f3,
+.v151-novice[data-v151-frame="4"] .v151-nv-f4,
+.v151-novice[data-v151-frame="5"] .v151-nv-f5{opacity:1;visibility:visible;}
+/* v146 공격 타임라인 중 프레임은 .v134-stage 한 덩어리(회전·돌진)로만 움직인다 */
+#stage .unit .sprite-wrap.v146-motion .v151-novice .v134-stage .v151-nv-f{animation:none !important;}
 </style>
 </body>
 </body>
