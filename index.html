@@ -54529,14 +54529,20 @@ try {
 })();
 
 /* ===== v153 runtime start (do not edit manually — work/v153_work/v153_runtime.js) ===== */
-/* ===== ⚔️ v153: H1 P0 기본 4직업 완성형 액션 스프라이트 (기사 8 · 사제 7 · 마법사 7 · 궁수 4 = 26프레임) =====
- *  · knight · priest · mage · archer 계열 아군(t0~t2 · 노비스/t3/히든 제외)이 v135/v148 분리형 스티커 레이어 대신
- *    H1 완성형 액션 프레임(assets/v153/*.webp)으로 렌더된다.
- *  · 공격: idle(F1) → F2 → … → FN → idle(F1). 프레임 dwell 비율은 v146 6단계 타임라인(700ms × v146Tempo)에
- *    맞춰 압축 — 돌진·히트스톱·v144 피격·v147 투사체·v152.2 pixelfx 와 같은 시계로 움직인다.
- *  · 에셋 경로: GitHub Pages 빌드는 상대경로 assets/v153/*.webp 그대로.
+/* ===== ⚔️ v153.1.0: H1 P0 기본 4직업 완성형 액션 + 기사 r2 + H1 필살기 3종 =====
+ *  · basic 세트: knight 8(r2 교체 · assets/v153_1) · priest 7 · mage 7 · archer 4(assets/v153) = 26프레임
+ *      - knight 액션은 v153.0.0 8프레임을 체리 재작업본 hero_knight_basic_8pose_r2 로 교체.
+ *  · ult 세트(필살기): archer barrage 7 · priest sanctuary 9 · mage element_storm 8 = 24프레임 (assets/v153_1)
+ *      - H1 궁수/사제/마법사(t0~t2)가 '궁극기/시그니처' 스킬을 시전하면
+ *        (v100PlaySkillCharge → v100SkillChargeKind === 'ult'  또는  sk.id === cutinSignatureSkillId(actor))
+ *        같은 공격 타임라인(700ms × v146Tempo) 안에서 ult 프레임 세트를 재생하고 종료 시 basic F1 로 복귀.
+ *  · 공격(기본기·일반 스킬): idle(F1) → F2 → … → FN → idle(F1). v146 6단계 타임라인·히트스톱·v144 피격·v147 투사체·v152.2 pixelfx 와 같은 시계.
+ *  · 스케일 정규화: 세트마다 anchor_x → 50% · baseline_y → 93.48% · F1 불투명(a≥128) 높이 → 영웅 박스 84%
+ *      (H = 84 / (f1H/ch), Wp = H·cw/ch) → 기사 r2(scale 0.4057 · 캔버스 199×186 · F1 불투명 120px)도
+ *      기립 키가 사제/마법사/궁수/노비스와 같은 84% 로 맞춰진다. (wlunge/overhead 는 캔버스 여백으로 수용 — 박스 위로 솟음)
+ *  · 에셋 경로: GitHub Pages 빌드는 상대경로 assets/v153/*.webp · assets/v153_1/*.webp.
  *    미니앱(v151-novice-inline 인라인 블록 존재 = window.V151_NOVICE_INLINE)은 라이브 GitHub Pages 절대 URL 에서 로드.
- *    26장 전부 프리로드 성공 시에만 V153_READY=true · 하나라도 실패하면 기존 v135 아바타 그대로(깨진 스프라이트 0).
+ *    50장(basic 26 + ult 24) 전부 프리로드 성공 시에만 V153_READY=true · 하나라도 실패하면 기존 v135 아바타 그대로(깨진 스프라이트 0).
  *  · 비상 토글: window.V153_HERO_ACTION = false → 즉시 기존 v135 분리형 아바타로 롤백.
  */
 (function () {
@@ -54544,26 +54550,28 @@ try {
     if (typeof window === 'undefined') return;
     var V153_ON = true;
     var V153_READY = false;
-    var V153_LIVE_BASE = 'https://lazenka525-commits.github.io/pixel-synergy-rpg/assets/v153';
+    var V153_LIVE_ASSETS = 'https://lazenka525-commits.github.io/pixel-synergy-rpg/assets';
     var V153_GAME = {
-      version: '153.0.0', on: true, ready: false, assetsMode: '', base: '',
-      plays: 0, byJob: { knight: 0, priest: 0, mage: 0, archer: 0 }, last: null, frameSets: 0, afterRenderRestores: 0,
+      version: '153.1.0', on: true, ready: false, assetsMode: '', base: '',
+      plays: 0, byJob: { knight: 0, priest: 0, mage: 0, archer: 0 },
+      ultPlays: 0, byJobUlt: { archer: 0, priest: 0, mage: 0 }, castNotes: 0,
+      last: null, lastUlt: null, frameSets: 0, afterRenderRestores: 0,
       errors: [], preload: { total: 0, ok: 0, fail: 0, done: false, failed: [] }
     };
     window.V153_GAME = V153_GAME;
 
-    // ── H1 액션 시트 데이터 (체리 슬라이싱·QA 합격본 · action_meta 실측 캔버스/앵커/기준선) ──
+    // ── H1 기본 액션 시트 데이터 (체리 슬라이싱·QA 합격본 · action_meta 실측 캔버스/앵커/기준선) ──
     var V153_ACTION_MAP = {
       knight: {
-        label: '기사', frames: [
-          'hero_knight_basic_8pose_f1_idle.webp', 'hero_knight_basic_8pose_f2_lift.webp', 'hero_knight_basic_8pose_f3_windup.webp', 'hero_knight_basic_8pose_f4_top.webp',
-          'hero_knight_basic_8pose_f5_attack.webp', 'hero_knight_basic_8pose_f6_slash.webp', 'hero_knight_basic_8pose_f7_recoil.webp', 'hero_knight_basic_8pose_f8_recover.webp'
+        label: '기사', dir: 'v153_1', frames: [
+          'hero_knight_basic_8pose_r2_f1_idle.webp', 'hero_knight_basic_8pose_r2_f2_lift.webp', 'hero_knight_basic_8pose_r2_f3_windup.webp', 'hero_knight_basic_8pose_r2_f4_top.webp',
+          'hero_knight_basic_8pose_r2_f5_attack.webp', 'hero_knight_basic_8pose_r2_f6_slash.webp', 'hero_knight_basic_8pose_r2_f7_recoil.webp', 'hero_knight_basic_8pose_r2_f8_recover.webp'
         ],
         poses: ['idle', 'lift', 'windup', 'top', 'attack', 'slash', 'recoil', 'recover'],
-        t: [500, 70, 60, 80, 70, 50, 60, 110], cw: 199, ch: 196, ax: 70, by: 193, wk: 0.8367
+        t: [500, 70, 60, 80, 70, 50, 60, 110], cw: 199, ch: 186, ax: 89, by: 183, wk: 0.6452
       },
       priest: {
-        label: '사제', frames: [
+        label: '사제', dir: 'v153', frames: [
           'hero_priest_basic_7pose_f1_idle.webp', 'hero_priest_basic_7pose_f2_gather.webp', 'hero_priest_basic_7pose_f3_raise.webp', 'hero_priest_basic_7pose_f4_charge.webp',
           'hero_priest_basic_7pose_f5_cast.webp', 'hero_priest_basic_7pose_f6_afterglow.webp', 'hero_priest_basic_7pose_f7_recover.webp'
         ],
@@ -54571,7 +54579,7 @@ try {
         t: [480, 90, 80, 90, 80, 70, 110], cw: 199, ch: 199, ax: 66, by: 196, wk: 0.8593
       },
       mage: {
-        label: '마법사', frames: [
+        label: '마법사', dir: 'v153', frames: [
           'hero_mage_basic_7pose_f1_idle.webp', 'hero_mage_basic_7pose_f2_gather.webp', 'hero_mage_basic_7pose_f3_raise.webp', 'hero_mage_basic_7pose_f4_charge.webp',
           'hero_mage_basic_7pose_f5_cast.webp', 'hero_mage_basic_7pose_f6_afterglow.webp', 'hero_mage_basic_7pose_f7_recover.webp'
         ],
@@ -54579,57 +54587,100 @@ try {
         t: [480, 90, 80, 90, 80, 70, 110], cw: 199, ch: 195, ax: 67, by: 192, wk: 0.8923
       },
       archer: {
-        label: '궁수', frames: [
+        label: '궁수', dir: 'v153', frames: [
           'hero_archer_basic_f1_idle.webp', 'hero_archer_basic_f2_windup.webp', 'hero_archer_basic_f3_attack.webp', 'hero_archer_basic_f4_recover.webp'
         ],
         poses: ['idle', 'windup', 'attack', 'recover'],
         t: [520, 120, 90, 130], cw: 154, ch: 200, ax: 74, by: 197, wk: 0.975
       }
     };
+    // ── H1 필살기(ult) 액션 시트 — 궁수/사제/마법사 전용 ──
+    var V153_ULT_MAP = {
+      archer: {
+        label: '궁수 필살기 · 화살 세례', dir: 'v153_1', frames: [
+          'hero_archer_ult_barrage_f1_idle.webp', 'hero_archer_ult_barrage_f2_draw1.webp', 'hero_archer_ult_barrage_f3_draw2.webp', 'hero_archer_ult_barrage_f4_aim_hold.webp',
+          'hero_archer_ult_barrage_f5_release.webp', 'hero_archer_ult_barrage_f6_recoil.webp', 'hero_archer_ult_barrage_f7_recover.webp'
+        ],
+        poses: ['idle', 'draw1', 'draw2', 'aim_hold', 'release', 'recoil', 'recover'],
+        t: [500, 70, 80, 130, 70, 80, 110], cw: 173, ch: 200, ax: 74, by: 197, wk: 0.955
+      },
+      priest: {
+        label: '사제 필살기 · 성역', dir: 'v153_1', frames: [
+          'hero_priest_ult_sanctuary_9pose_f1_idle.webp', 'hero_priest_ult_sanctuary_9pose_f2_anticip1.webp', 'hero_priest_ult_sanctuary_9pose_f3_anticip2.webp',
+          'hero_priest_ult_sanctuary_9pose_f4_max_windup.webp', 'hero_priest_ult_sanctuary_9pose_f5_hold.webp', 'hero_priest_ult_sanctuary_9pose_f6_unwind.webp',
+          'hero_priest_ult_sanctuary_9pose_f7_impact.webp', 'hero_priest_ult_sanctuary_9pose_f8_follow.webp', 'hero_priest_ult_sanctuary_9pose_f9_recover.webp'
+        ],
+        poses: ['idle', 'anticip1', 'anticip2', 'max_windup', 'hold', 'unwind', 'impact', 'follow', 'recover'],
+        t: [480, 60, 70, 90, 60, 50, 80, 90, 110], cw: 197, ch: 200, ax: 71, by: 197, wk: 0.87
+      },
+      mage: {
+        label: '마법사 필살기 · 원소 폭풍', dir: 'v153_1', frames: [
+          'hero_mage_ult_element_storm_8pose_f1_idle.webp', 'hero_mage_ult_element_storm_8pose_f2_anticip1.webp', 'hero_mage_ult_element_storm_8pose_f3_anticip2.webp',
+          'hero_mage_ult_element_storm_8pose_f4_staff_raise.webp', 'hero_mage_ult_element_storm_8pose_f5_cast_windup.webp', 'hero_mage_ult_element_storm_8pose_f6_cast_release.webp',
+          'hero_mage_ult_element_storm_8pose_f7_follow.webp', 'hero_mage_ult_element_storm_8pose_f8_recover.webp'
+        ],
+        poses: ['idle', 'anticip1', 'anticip2', 'staff_raise', 'cast_windup', 'cast_release', 'follow', 'recover'],
+        t: [500, 60, 70, 100, 60, 80, 80, 110], cw: 200, ch: 190, ax: 65, by: 187, wk: 0.8053
+      }
+    };
     // H3(2·3차)·H4(히든) 는 전용 액션 시트가 올 때까지 기존 v135 분리형 아바타(날개·성물·시그니처) 유지
     var V153_SKIP_TIERS = { t3: 1, hidden: 1 };
     var V153_WP_POS = {};
     var V153_STATE = {};
+    var V153_PENDING_ULT = {};
 
     function v153Num(v, fb) { var n = Number(v); return (isFinite(n) && v !== null && v !== '' && typeof v !== 'boolean') ? n : fb; }
     function v153Round2(v) { return Math.round(v * 100) / 100; }
 
-    // ── 에셋 경로: gh_pages = 상대경로 assets/v153 · 미니앱(인라인 빌드) = 라이브 GitHub Pages 절대 URL ──
-    function v153AssetBase() {
-      try { if (window.V153_ASSET_BASE) return String(window.V153_ASSET_BASE).replace(/\/+$/, ''); } catch (e0) {}
-      var isMiniInline = false;
-      try { isMiniInline = !!(window.V151_NOVICE_INLINE && window.V151_NOVICE_INLINE.daggers); } catch (e1) {}
-      return isMiniInline ? V153_LIVE_BASE : 'assets/v153';
+    // ── 에셋 경로: gh_pages = 상대경로 assets/(v153|v153_1) · 미니앱(인라인 빌드) = 라이브 GitHub Pages 절대 URL ──
+    function v153IsMiniInline() {
+      try { return !!(window.V151_NOVICE_INLINE && window.V151_NOVICE_INLINE.daggers); } catch (e1) { return false; }
     }
-    function v153FrameSrc(job, i) {
-      var d = V153_ACTION_MAP[job]; if (!d) return '';
+    function v153AssetRoot() {
+      try { if (window.V153_ASSET_BASE) return String(window.V153_ASSET_BASE).replace(/\/+$/, ''); } catch (e0) {}
+      return v153IsMiniInline() ? V153_LIVE_ASSETS : 'assets';
+    }
+    function v153Def(job, set) {
+      if (set === 'ult') return V153_ULT_MAP[job] || null;
+      return V153_ACTION_MAP[job] || null;
+    }
+    function v153FrameSrc(job, i, set) {
+      var d = v153Def(job, set); if (!d) return '';
       var f = d.frames[i - 1]; if (!f) return '';
-      return v153AssetBase() + '/' + f;
+      return v153AssetRoot() + '/' + (d.dir || 'v153') + '/' + f;
     }
 
-    // 캔버스 배치(% of .v134-hero box): anchor_x → 50% · baseline_y → 93.48% · 캐릭터 키 84% (v151 과 동일 규칙)
-    function v153PosOf(job) {
-      if (V153_WP_POS[job]) return V153_WP_POS[job];
-      var d = V153_ACTION_MAP[job]; if (!d) return null;
+    // 캔버스 배치(% of .v134-hero box): anchor_x → 50% · baseline_y → 93.48% · F1 불투명(a≥128) 높이 84% (v151 과 동일 규칙)
+    function v153PosOf(job, set) {
+      set = (set === 'ult') ? 'ult' : 'basic';
+      var k = job + '|' + set;
+      if (V153_WP_POS[k]) return V153_WP_POS[k];
+      var d = v153Def(job, set); if (!d) return null;
       var H = 84 / (d.wk || 0.9);
       var Wp = H * d.cw / d.ch;
       var left = 50 - (d.ax / d.cw) * Wp;
       var top = 93.48 - (d.by / d.ch) * H;
-      V153_WP_POS[job] = { left: v153Round2(left), top: v153Round2(top), w: v153Round2(Wp), h: v153Round2(H) };
-      return V153_WP_POS[job];
+      V153_WP_POS[k] = { left: v153Round2(left), top: v153Round2(top), w: v153Round2(Wp), h: v153Round2(H) };
+      return V153_WP_POS[k];
     }
 
-    // ── 프리로드: 26장 전부 성공해야 V153_READY (실패 시 기존 v135 아바타 그대로 → 깨진 스프라이트 0) ──
+    // ── 프리로드: basic 26 + ult 24 = 50장 전부 성공해야 V153_READY (실패 시 기존 v135 아바타 그대로 → 깨진 스프라이트 0) ──
     function v153PreloadStart() {
       if (V153_GAME.preload.done || V153_GAME.preload.total > 0) return;
       var urls = [];
-      for (var job in V153_ACTION_MAP) {
+      var job, d, i;
+      for (job in V153_ACTION_MAP) {
         if (!Object.prototype.hasOwnProperty.call(V153_ACTION_MAP, job)) continue;
-        var d = V153_ACTION_MAP[job];
-        for (var i = 1; i <= d.frames.length; i++) urls.push(v153FrameSrc(job, i));
+        d = V153_ACTION_MAP[job];
+        for (i = 1; i <= d.frames.length; i++) urls.push(v153FrameSrc(job, i, 'basic'));
+      }
+      for (job in V153_ULT_MAP) {
+        if (!Object.prototype.hasOwnProperty.call(V153_ULT_MAP, job)) continue;
+        d = V153_ULT_MAP[job];
+        for (i = 1; i <= d.frames.length; i++) urls.push(v153FrameSrc(job, i, 'ult'));
       }
       var P = V153_GAME.preload;
-      P.total = urls.length; V153_GAME.base = v153AssetBase();
+      P.total = urls.length; V153_GAME.base = v153AssetRoot();
       if (!urls.length) { P.done = true; return; }
       var finish = function () {
         if (P.done) return;
@@ -54668,32 +54719,36 @@ try {
       } catch (e) { return null; }
     }
 
-    function v153FrameOfUid(uid, job) {
+    function v153StateOfUid(uid, job) {
       var st = uid ? V153_STATE[uid] : null;
-      if (st && st.active && st.job === job && st.idx) return st.idx;
-      return 1;
+      if (st && st.active && st.job === job && st.idx) return { idx: st.idx, set: (st.set === 'ult' ? 'ult' : 'basic') };
+      return { idx: 1, set: 'basic' };
     }
     function v153ClearTimers(st) {
       if (!st || !st.timers) return;
       for (var i = 0; i < st.timers.length; i++) { try { clearTimeout(st.timers[i]); } catch (e) {} }
       st.timers = [];
     }
-    function v153SetFrame(uid, idx, job) {
-      var st = V153_STATE[uid] || (V153_STATE[uid] = { job: job || null, idx: 1, active: false, timers: [] });
-      if (job) st.job = job;
-      st.idx = idx;
+    function v153SyncHostAttrs(uid, idx, set) {
       try {
         var el = (typeof unitEl === 'function') ? unitEl(uid) : null;
         var host = el && el.querySelector ? el.querySelector('.v153-hero') : null;
-        if (host && host.getAttribute('data-v153-frame') !== String(idx)) {
-          host.setAttribute('data-v153-frame', String(idx));
-          V153_GAME.frameSets++;
-          try { var w = el.querySelector('.sprite-wrap'); if (w && typeof v138SyncUnitShadow === 'function') v138SyncUnitShadow(w); } catch (e0) {}
-        }
+        if (!host) return;
+        var changed = false;
+        if (host.getAttribute('data-v153-frame') !== String(idx)) { host.setAttribute('data-v153-frame', String(idx)); V153_GAME.frameSets++; changed = true; }
+        if (host.getAttribute('data-v153-set') !== set) { host.setAttribute('data-v153-set', set); changed = true; }
+        if (changed) { try { var w = el.querySelector('.sprite-wrap'); if (w && typeof v138SyncUnitShadow === 'function') v138SyncUnitShadow(w); } catch (e0) {} }
       } catch (e) {}
     }
-    function v153FrameAtElapsed(job, elapsed, total) {
-      var def = V153_ACTION_MAP[job]; if (!def) return 1;
+    function v153SetFrame(uid, idx, job, set) {
+      set = (set === 'ult') ? 'ult' : 'basic';
+      var st = V153_STATE[uid] || (V153_STATE[uid] = { job: job || null, idx: 1, set: 'basic', active: false, timers: [] });
+      if (job) st.job = job;
+      st.idx = idx; st.set = set;
+      v153SyncHostAttrs(uid, idx, set);
+    }
+    function v153FrameAtElapsed(job, elapsed, total, set) {
+      var def = v153Def(job, set); if (!def) return 1;
       var n = def.frames.length, i, sum = 0;
       for (i = 1; i < n; i++) sum += (def.t[i] || 0);
       if (!(sum > 0)) return 1;
@@ -54706,10 +54761,11 @@ try {
       }
       return n;
     }
-    function v153PlayAttack(uid, job) {
+    function v153PlaySet(uid, job, set, info) {
       try {
         if (V153_ON === false || !uid || !job) return false;
-        var def = V153_ACTION_MAP[job]; if (!def) return false;
+        set = (set === 'ult') ? 'ult' : 'basic';
+        var def = v153Def(job, set); if (!def) return false;
         var n = def.frames.length; if (n < 2) return false;
         var old = V153_STATE[uid]; if (old) v153ClearTimers(old);
         var tempo = 1; try { tempo = (typeof v146Tempo === 'function') ? v146Tempo() : 1; } catch (e0) {}
@@ -54718,24 +54774,75 @@ try {
         var sum = 0, i; for (i = 1; i < n; i++) sum += (def.t[i] || 0);
         if (!(sum > 0)) sum = 1;
         var st = V153_STATE[uid] || (V153_STATE[uid] = { timers: [] });
-        st.job = job; st.active = true; st.t0 = Date.now(); st.total = total; st.timers = st.timers || [];
+        st.job = job; st.set = set; st.active = true; st.t0 = Date.now(); st.total = total; st.timers = st.timers || [];
         var acc = 0;
         for (var f = 2; f <= n; f++) {
           var atMs = Math.round(acc / sum * total);
           (function (fi, atMs2) {
-            st.timers.push(setTimeout(function () { if (V153_STATE[uid] === st && st.active) v153SetFrame(uid, fi, job); }, atMs2));
+            st.timers.push(setTimeout(function () { if (V153_STATE[uid] === st && st.active) v153SetFrame(uid, fi, job, set); }, atMs2));
           })(f, atMs);
           acc += (def.t[f - 1] || 0);
         }
         st.timers.push(setTimeout(function () {
           if (V153_STATE[uid] !== st) return;
-          st.active = false; st.idx = 1; v153SetFrame(uid, 1, job);
+          st.active = false; st.idx = 1; st.set = 'basic'; v153SetFrame(uid, 1, job, 'basic');
         }, total + 10));
-        v153SetFrame(uid, 2, job);
+        v153SetFrame(uid, 2, job, set);
         V153_GAME.plays++; V153_GAME.byJob[job] = (V153_GAME.byJob[job] || 0) + 1;
-        V153_GAME.last = { uid: uid, job: job, tempo: tempo, total: total, timings: def.t.slice(), at: Date.now() };
+        if (set === 'ult') {
+          V153_GAME.ultPlays++; V153_GAME.byJobUlt[job] = (V153_GAME.byJobUlt[job] || 0) + 1;
+          V153_GAME.lastUlt = { uid: uid, job: job, skillId: (info && info.skillId) || '', skillName: (info && info.skillName) || '', reason: (info && info.reason) || 'ult', isSignature: !!(info && info.isSignature), tempo: tempo, total: total, timings: def.t.slice(), at: Date.now() };
+        } else {
+          V153_GAME.last = { uid: uid, job: job, tempo: tempo, total: total, timings: def.t.slice(), at: Date.now() };
+        }
         return true;
       } catch (e) { V153_GAME.errors.push('play:' + (e && e.message)); return false; }
+    }
+    function v153PlayAttack(uid, job) { return v153PlaySet(uid, job, 'basic', null); }
+    function v153PlayUlt(uid, job, info) { return v153PlaySet(uid, job, 'ult', info || null); }
+
+    // ── 필살기 판정: 시전 스킬이 '궁극기(v100SkillChargeKind === ult)' 또는 '시그니처(cutinSignatureSkillId)' 이면 예약 ──
+    function v153NoteCast(actor, sk, skillIdx) {
+      try {
+        if (V153_ON === false || !actor || !sk) return null;
+        if (typeof skillIdx === 'number' && skillIdx === 0) return null; // 기본기 제외
+        var uid = actor.uid; if (!uid) return null;
+        var el = (typeof unitEl === 'function') ? unitEl(uid) : null;
+        var host = el && el.querySelector ? el.querySelector('.v153-hero') : null;
+        var job = host ? host.getAttribute('data-v153-job') : null;
+        if (!job) job = v153JobForAlly(actor);
+        if (!job || !Object.prototype.hasOwnProperty.call(V153_ULT_MAP, job)) return null;
+        var kind = ''; try { kind = (typeof v100SkillChargeKind === 'function') ? v100SkillChargeKind(sk, skillIdx) : ''; } catch (e1) {}
+        var sigId = null; try { sigId = (typeof cutinSignatureSkillId === 'function') ? cutinSignatureSkillId(actor) : null; } catch (e2) {}
+        var isUlt = (kind === 'ult');
+        var isSig = !!(sigId && sk.id === sigId);
+        if (!isUlt && !isSig) return null;
+        var now = Date.now();
+        for (var k in V153_PENDING_ULT) { if (V153_PENDING_ULT[k] && now - V153_PENDING_ULT[k].at > 6000) delete V153_PENDING_ULT[k]; }
+        var rec = { uid: uid, job: job, skillId: sk.id || '', skillName: sk.name || '', reason: isUlt ? 'ult' : 'signature', isSignature: isSig, kind: kind, at: now, until: now + 3000 };
+        V153_PENDING_ULT[uid] = rec;
+        V153_GAME.castNotes++;
+        return rec;
+      } catch (e) { return null; }
+    }
+    function v153TakePendingUlt(uid, job) {
+      var p = V153_PENDING_ULT[uid]; if (!p) return null;
+      delete V153_PENDING_ULT[uid];
+      if (Date.now() > p.until || p.job !== job) return null;
+      return p;
+    }
+    // 차지 연출이 끝났는데(playUnitAnim('attack') 이 오지 않는 힐·보호막 같은 지원 스킬) 예약이 아직 남아 있으면 여기서 필살기 재생
+    function v153ResolveCast(uid, job, rec) {
+      try {
+        if (V153_ON === false || !rec) return false;
+        var p = V153_PENDING_ULT[uid];
+        if (!p || p.at !== rec.at || p.skillId !== rec.skillId) return false; // playUnitAnim 이 이미 소비함
+        delete V153_PENDING_ULT[uid];
+        if (Date.now() > p.until) return false;
+        var st = V153_STATE[uid];
+        if (st && st.active && st.set === 'ult' && (Date.now() - st.t0) < (st.total || 0)) return false; // 이미 필살기 재생 중
+        return v153PlayUlt(uid, job, p);
+      } catch (e) { return false; }
     }
 
     // H1 완성형 액션 HTML — v135HeroHtml 최상단 훅에서 호출. 대상 아니면 '' 반환(→ 기존 v151/v135 렌더 그대로).
@@ -54743,7 +54850,9 @@ try {
       try {
         if (V153_ON === false || !a) return '';
         var job = v153JobForAlly(a); if (!job) return '';
-        var def = V153_ACTION_MAP[job]; var pos = v153PosOf(job); if (!def || !pos) return '';
+        var def = v153Def(job, 'basic'); var pos = v153PosOf(job, 'basic'); if (!def || !pos) return '';
+        var ult = V153_ULT_MAP[job] || null;
+        var upos = ult ? v153PosOf(job, 'ult') : null;
         var inst = (typeof v134AllyInst === 'function') ? v134AllyInst(a) : null;
         var g = (typeof v139HeroGenderForInst === 'function') ? v139HeroGenderForInst(inst, job) : ((typeof v134GenderForJob === 'function') ? v134GenderForJob(job) : 'm');
         g = (g === 'f') ? 'f' : 'm';
@@ -54753,15 +54862,21 @@ try {
         var idleStyle = (typeof v128FacingIdleStyle === 'function') ? v128FacingIdleStyle(fxUid) : '';
         var flip = (opts && opts.preview) ? false : ((typeof v134AllyFlipOf === 'function') ? v134AllyFlipOf(a) : false);
         var uid = a.uid || '';
-        var cur = v153FrameOfUid(uid, job);
+        var cur = v153StateOfUid(uid, job);
         var box = 'left:' + pos.left + '%;top:' + pos.top + '%;width:' + pos.w + '%;height:' + pos.h + '%;';
         var frames = [];
         for (var i = 1; i <= def.frames.length; i++) {
-          frames.push('<i class="v153-hf v153-hf' + i + '" style="' + box + "background-image:url('" + v153FrameSrc(job, i) + "')\"></i>");
+          frames.push('<i class="v153-hf v153-hf' + i + '" style="' + box + "background-image:url('" + v153FrameSrc(job, i, 'basic') + "')\"></i>");
+        }
+        if (ult && upos) {
+          var ubox = 'left:' + upos.left + '%;top:' + upos.top + '%;width:' + upos.w + '%;height:' + upos.h + '%;';
+          for (var u = 1; u <= ult.frames.length; u++) {
+            frames.push('<i class="v153-uf v153-uf' + u + '" style="' + ubox + "background-image:url('" + v153FrameSrc(job, u, 'ult') + "')\"></i>");
+          }
         }
         var wAttr = '';
         try { if (typeof V134_WEAPON_BY_JOB !== 'undefined' && V134_WEAPON_BY_JOB[job]) wAttr = V134_WEAPON_BY_JOB[job]; } catch (e0) {}
-        return '<span class="px-spr-wrap w100 v117pd-wrap v134-hero v134-g-' + g + (flip ? ' v134-flip' : '') + ' v135-bonus v153-hero' + fxCls + '" style="' + idleStyle + '" data-v134-hero="1" data-v134-job="' + job + '" data-v134-g="' + g + '" data-v134-tier="' + tier + '" data-v134-weapon="' + wAttr + '" data-v135-base8="" data-v135-weapon="" data-v135-armor="" data-v135-head="" data-v135-back="" data-v139-fit="" data-v139-g="' + g + '" data-v153-job="' + job + '" data-v153-frame="' + cur + '">' +
+        return '<span class="px-spr-wrap w100 v117pd-wrap v134-hero v134-g-' + g + (flip ? ' v134-flip' : '') + ' v135-bonus v153-hero' + fxCls + '" style="' + idleStyle + '" data-v134-hero="1" data-v134-job="' + job + '" data-v134-g="' + g + '" data-v134-tier="' + tier + '" data-v134-weapon="' + wAttr + '" data-v135-base8="" data-v135-weapon="" data-v135-armor="" data-v135-head="" data-v135-back="" data-v139-fit="" data-v139-g="' + g + '" data-v153-job="' + job + '" data-v153-set="' + cur.set + '" data-v153-frame="' + cur.idx + '">' +
           '<span class="v134-mirror"><span class="v134-stage">' + frames.join('') + '</span></span></span>';
       } catch (e) { V153_GAME.errors.push('html:' + (e && e.message)); return ''; }
     }
@@ -54778,16 +54893,14 @@ try {
             continue;
           }
           var elapsed = now - st.t0;
-          if (elapsed > st.total + 400) { st.active = false; st.idx = 1; elapsed = st.total; }
-          var idx = st.active ? v153FrameAtElapsed(st.job, elapsed, st.total) : 1;
+          if (elapsed > st.total + 400) { st.active = false; st.idx = 1; st.set = 'basic'; elapsed = st.total; }
+          var idx = st.active ? v153FrameAtElapsed(st.job, elapsed, st.total, st.set) : 1;
           st.idx = idx;
+          var set = st.active ? (st.set === 'ult' ? 'ult' : 'basic') : 'basic';
           var el = (typeof unitEl === 'function') ? unitEl(uid) : null;
           var host = el && el.querySelector ? el.querySelector('.v153-hero') : null;
           if (!host) continue;
-          if (host.getAttribute('data-v153-frame') !== String(idx)) {
-            host.setAttribute('data-v153-frame', String(idx));
-            try { var w = el.querySelector('.sprite-wrap'); if (w && typeof v138SyncUnitShadow === 'function') v138SyncUnitShadow(w); } catch (e0) {}
-          }
+          v153SyncHostAttrs(uid, idx, set);
           n++;
         }
         if (n) V153_GAME.afterRenderRestores += n;
@@ -54813,7 +54926,7 @@ try {
       } catch (e) {}
     })();
 
-    // ── 훅 1) playUnitAnim('attack') — 대상 아군이 공격을 시작하면 H1 프레임 시퀀스 재생 ──
+    // ── 훅 1) playUnitAnim('attack') — 대상 아군이 공격을 시작하면 H1 프레임 시퀀스 재생 (필살기 예약 시 ult 세트) ──
     (function () {
       try {
         if (typeof window.playUnitAnim !== 'function' || window.playUnitAnim.__v153Wrapped) return;
@@ -54824,13 +54937,41 @@ try {
             if (V153_ON !== false && anim === 'attack') {
               var el = (typeof unitEl === 'function') ? unitEl(uid) : null;
               var host = el && el.querySelector ? el.querySelector('.v153-hero') : null;
-              if (host) v153PlayAttack(uid, host.getAttribute('data-v153-job'));
+              if (host) {
+                var job = host.getAttribute('data-v153-job');
+                var pend = v153TakePendingUlt(uid, job);
+                var cur = V153_STATE[uid];
+                var ultRunning = !!(cur && cur.active && cur.set === 'ult' && cur.job === job && (Date.now() - cur.t0) < ((cur.total || 0) - 80));
+                if (pend) v153PlayUlt(uid, job, pend);
+                else if (!ultRunning) v153PlayAttack(uid, job); // 차지 끝에서 이미 시작된 필살기는 basic 으로 덮지 않는다
+              }
             }
           } catch (e1) { V153_GAME.errors.push('hookPlay:' + (e1 && e1.message)); }
           return r;
         };
         wrapped.__v153Wrapped = true;
         window.playUnitAnim = wrapped;
+      } catch (e) {}
+    })();
+
+    // ── 훅 1b) v100PlaySkillCharge — 시전 스킬을 먼저 기록(궁극기/시그니처 판정). 원본 호출·반환값·타이밍은 그대로 ──
+    (function () {
+      try {
+        if (typeof window.v100PlaySkillCharge !== 'function' || window.v100PlaySkillCharge.__v153Wrapped) return;
+        var orig = window.v100PlaySkillCharge;
+        var wrapped = function (actor, sk, skillIdx) {
+          var rec = null;
+          try { rec = v153NoteCast(actor, sk, skillIdx); } catch (e1) {}
+          var p = orig.apply(this, arguments);
+          try {
+            if (rec && p && typeof p.then === 'function') {
+              p.then(function () { try { v153ResolveCast(rec.uid, rec.job, rec); } catch (e2) {} });
+            }
+          } catch (e3) {}
+          return p;
+        };
+        wrapped.__v153Wrapped = true;
+        window.v100PlaySkillCharge = wrapped;
       } catch (e) {}
     })();
 
@@ -54857,7 +54998,8 @@ try {
         var wrapped = function (host) {
           try {
             if (host && host.classList && host.classList.contains('v153-hero')) {
-              var f = host.querySelector('.v153-hf' + (host.getAttribute('data-v153-frame') || '1'));
+              var set = host.getAttribute('data-v153-set') === 'ult' ? 'uf' : 'hf';
+              var f = host.querySelector('.v153-' + set + (host.getAttribute('data-v153-frame') || '1'));
               return f ? [f] : [];
             }
           } catch (e0) {}
@@ -54870,17 +55012,19 @@ try {
 
     try {
       window.V153Action = {
-        version: '153.0.0', MAP: V153_ACTION_MAP, SKIP_TIERS: V153_SKIP_TIERS,
+        version: '153.1.0', MAP: V153_ACTION_MAP, ULTS: V153_ULT_MAP, SKIP_TIERS: V153_SKIP_TIERS,
         isOn: function () { return V153_ON !== false; },
         isReady: function () { return V153_READY; },
         assetMode: function () { return V153_GAME.assetsMode; },
-        assetBase: v153AssetBase,
+        assetBase: v153AssetRoot,
         jobForAlly: v153JobForAlly, htmlForAlly: v153HeroHtml,
         posOf: v153PosOf, frameSrc: v153FrameSrc,
-        playAttack: v153PlayAttack, setFrame: v153SetFrame, afterRender: v153AfterRender,
+        playAttack: v153PlayAttack, playUlt: v153PlayUlt, setFrame: v153SetFrame, afterRender: v153AfterRender,
+        noteCast: v153NoteCast,
+        pendingUltOf: function (uid) { var p = V153_PENDING_ULT[uid]; return p ? { job: p.job, skillId: p.skillId, skillName: p.skillName, reason: p.reason, at: p.at, until: p.until } : null; },
         preloadState: function () { var P = V153_GAME.preload; return { total: P.total, ok: P.ok, fail: P.fail, done: P.done, failed: P.failed.slice() }; },
         reload: v153PreloadStart,
-        stateOf: function (uid) { var s = V153_STATE[uid]; return s ? { job: s.job, idx: s.idx, active: !!s.active, t0: s.t0, total: s.total } : null; },
+        stateOf: function (uid) { var s = V153_STATE[uid]; return s ? { job: s.job, set: s.set || 'basic', idx: s.idx, active: !!s.active, t0: s.t0, total: s.total } : null; },
         getState: function () { return V153_GAME; }
       };
       Object.defineProperty(window, 'V153_HERO_ACTION', {
@@ -54888,13 +55032,13 @@ try {
         get: function () { return V153_ON; },
         set: function (v) {
           V153_ON = (v !== false); V153_GAME.on = V153_ON;
-          if (!V153_ON) { for (var k in V153_STATE) v153ClearTimers(V153_STATE[k]); V153_STATE = {}; }
+          if (!V153_ON) { for (var k in V153_STATE) v153ClearTimers(V153_STATE[k]); V153_STATE = {}; V153_PENDING_ULT = {}; }
           try { if (typeof run !== 'undefined' && run && document.querySelector && document.querySelector('#stage .unit.ally')) renderBattle(); } catch (e2) {}
         }
       });
     } catch (eExp) {}
 
-    // 26장 프리로드 시작 (결과는 비동기 — 성공 전까지는 기존 v135 아바타 그대로)
+    // 50장 프리로드 시작 (결과는 비동기 — 성공 전까지는 기존 v135 아바타 그대로)
     v153PreloadStart();
   } catch (eV153) { try { console.warn('[v153] init error', eV153); } catch (e) {} }
 })();
@@ -55016,18 +55160,29 @@ html.v149-mob-on #stage.v129-bv.v133-fv-on .enemy-row .unit.enemy.v149-mob:not(.
 </html>
 
 <style id="v153-css">
-/* ===== ⚔️ v153 CSS — H1 P0 4직업(기사 8 · 사제 7 · 마법사 7 · 궁수 4 = 26프레임) 완성형 액션 스프라이트 ===== */
-/* 각 프레임 i.v153-hf 는 .v134-stage 직속 자식(v138 2겹 그림자 소스 .v134-stage > i 호환).
+/* ===== ⚔️ v153.1.0 CSS — H1 P0 4직업 완성형 액션(basic 26프레임 · 기사 r2) + H1 필살기(ult 24프레임: 궁수 7 · 사제 9 · 마법사 8) ===== */
+/* 각 프레임 i.v153-hf(basic) · i.v153-uf(ult) 는 .v134-stage 직속 자식(v138 2겹 그림자 소스 .v134-stage > i 호환).
    배치(% left/top/width/height)는 action_meta canvas·anchor_x·baseline_y 로 JS(v153PosOf)가 계산해 인라인 지정. */
-.v153-hero .v153-hf{position:absolute;display:block;z-index:2;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%;background-position:50% 50%;opacity:0;visibility:hidden;image-rendering:pixelated;-webkit-user-drag:none;}
-.v153-hero[data-v153-frame="1"] .v153-hf1,
-.v153-hero[data-v153-frame="2"] .v153-hf2,
-.v153-hero[data-v153-frame="3"] .v153-hf3,
-.v153-hero[data-v153-frame="4"] .v153-hf4,
-.v153-hero[data-v153-frame="5"] .v153-hf5,
-.v153-hero[data-v153-frame="6"] .v153-hf6,
-.v153-hero[data-v153-frame="7"] .v153-hf7,
-.v153-hero[data-v153-frame="8"] .v153-hf8{opacity:1;visibility:visible;}
+.v153-hero .v153-hf,
+.v153-hero .v153-uf{position:absolute;display:block;z-index:2;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%;background-position:50% 50%;opacity:0;visibility:hidden;image-rendering:pixelated;-webkit-user-drag:none;}
+.v153-hero:not([data-v153-set="ult"])[data-v153-frame="1"] .v153-hf1,
+.v153-hero:not([data-v153-set="ult"])[data-v153-frame="2"] .v153-hf2,
+.v153-hero:not([data-v153-set="ult"])[data-v153-frame="3"] .v153-hf3,
+.v153-hero:not([data-v153-set="ult"])[data-v153-frame="4"] .v153-hf4,
+.v153-hero:not([data-v153-set="ult"])[data-v153-frame="5"] .v153-hf5,
+.v153-hero:not([data-v153-set="ult"])[data-v153-frame="6"] .v153-hf6,
+.v153-hero:not([data-v153-set="ult"])[data-v153-frame="7"] .v153-hf7,
+.v153-hero:not([data-v153-set="ult"])[data-v153-frame="8"] .v153-hf8{opacity:1;visibility:visible;}
+.v153-hero[data-v153-set="ult"][data-v153-frame="1"] .v153-uf1,
+.v153-hero[data-v153-set="ult"][data-v153-frame="2"] .v153-uf2,
+.v153-hero[data-v153-set="ult"][data-v153-frame="3"] .v153-uf3,
+.v153-hero[data-v153-set="ult"][data-v153-frame="4"] .v153-uf4,
+.v153-hero[data-v153-set="ult"][data-v153-frame="5"] .v153-uf5,
+.v153-hero[data-v153-set="ult"][data-v153-frame="6"] .v153-uf6,
+.v153-hero[data-v153-set="ult"][data-v153-frame="7"] .v153-uf7,
+.v153-hero[data-v153-set="ult"][data-v153-frame="8"] .v153-uf8,
+.v153-hero[data-v153-set="ult"][data-v153-frame="9"] .v153-uf9{opacity:1;visibility:visible;}
 /* v146 공격 타임라인 중 프레임은 .v134-stage 한 덩어리(회전·돌진)로만 움직인다 (v151 과 동일) */
-#stage .unit .sprite-wrap.v146-motion .v153-hero .v134-stage .v153-hf{animation:none !important;}
+#stage .unit .sprite-wrap.v146-motion .v153-hero .v134-stage .v153-hf,
+#stage .unit .sprite-wrap.v146-motion .v153-hero .v134-stage .v153-uf{animation:none !important;}
 </style>
